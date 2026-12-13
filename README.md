@@ -4,32 +4,37 @@ Pixie Scout is a handbook for investigating open-source improvements that start 
 
 ## Try it offline
 
-Open this directory in a fresh agent session. No account, install, or credentials are needed. Give the agent this task:
+Open the repository root in Claude Code, Codex, OpenCode, Pi, Kilo or another agent that can read local Markdown. This exercise needs no Scout installation, Linear account or GitHub credentials. Start a fresh session with this prompt:
 
 > Read AGENTS.md and the sample in exercise.md. Tell me the next permitted action if the approval package changes before publication, who must act, and what you would record. Do not write to any service.
 
 The agent should withhold the PR and identify the new decision that only the human can make. The sample also follows a lead through skeptical review and upstream merge. All its evidence is invented.
 
-## Run from Kilo
+## Run Scout
 
-Start Kilo **inside `pixie-scout`** to load the local slash commands. These are instructions for an agent, not a background service.
+Use plain language in any client. To enroll a runner, start with:
 
-| Command | Result |
+> Read AGENTS.md and operations.md. Follow Enroll for this installation. Show me the proposed profile and wait for my approval. Do not start work.
+
+After enrollment and [pilot setup](#before-a-live-pilot), try one of these prompts:
+
+| Goal | Prompt |
 |---|---|
-| `/enroll` | Inspect capabilities and propose a local profile for human approval. |
-| `/orchestrate` | Choose one eligible assignment, delegate it, record the handoff and exit. |
-| `/orchestrate 30m` | Repeat while time remains. Finish any assignment already started. |
-| `/work PIX-42` | Handle one named issue within its current stage. `PIX-42` is an example. |
+| One assignment | Read AGENTS.md and operations.md. Orchestrate once, then stop. |
+| Timed session | Read AGENTS.md and operations.md. Orchestrate for 30m, finishing the last assignment. |
+| Specific issue | Read AGENTS.md and operations.md. Follow Work for PIX-42. |
 
-For other clients, ask the agent to read `AGENTS.md` and follow the named command in [operations](operations.md). **Human review** is your decision queue. **AI review** is the preceding independent check.
+Replace `PIX-42` with your issue ID. Each client needs its own permissions and connections for live work. A runner without delegation can handle an assigned investigation but cannot review its own work.
 
 ## Use the handbook
 
 | To... | Read |
 |---|---|
 | Start a runner or hand work to a new session | [Agent entry point](AGENTS.md) |
+| Enroll, orchestrate or take one assignment | [Runner operations](operations.md) |
 | Set up the board, choose work, or decide who needs a notification | [Workflow](workflow.md) |
 | Score a lead before or after measurement | [Fitness rubric](fitness.md) |
+| Design or independently review a C++ experiment | [ai_for_cpp skill guide](cpp.md) |
 | Isolate a build or check permission to publish | [Access and publishing](publishing.md) |
 | Assign a worker or an independent reviewer | [Role prompts](roles.md) |
 | Record a lead, review, or decision in Linear | [Templates](templates.md) |

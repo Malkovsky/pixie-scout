@@ -2,9 +2,15 @@
 
 These instructions rely on a trusted runner and an operator-approved profile. They cannot enforce access control. Use the [workflow](workflow.md) for decisions and [publishing rules](publishing.md) for execution and upstream access. Neither enrollment nor a command authorizes publication.
 
+## Client support
+
+Open the repository root. Codex, OpenCode and Pi can read `AGENTS.md` as project instructions. Claude Code imports it through `CLAUDE.md`. If automatic loading is disabled, explicitly ask the agent to read both `AGENTS.md` and `operations.md`.
+
+The slash forms below are shorthand for the procedures. Kilo provides them through `.kilo/command/`. In other clients, use the [plain-text prompts](README.md#run-scout). Do not assume a client offers native slash commands, Linear tools, a model catalog or subagents. If delegation is unavailable, defer orchestration. An operator can assign Work directly to an enrolled runner. For independent review, a coordinator must deliver the unscored packet to a separate fresh session.
+
 ## Enroll
 
-`/enroll` configures one installation. Use `~/.config/pixie-scout/<runner-id>.md` outside the checkout, with a simple local name such as `kilo-wsl-desktop`. If several profiles could apply, ask the operator which one matches. Never reuse another installation's enrollment.
+`/enroll` configures one installation. Use `~/.config/pixie-scout/<runner-id>.md` outside the checkout, with a unique name per client and installation. If several profiles could apply, ask the operator which one matches. Never reuse another installation's enrollment.
 
 1. Inspect the current client, environment, available tools, model catalog and supported reasoning variants. Use read-only checks for Linear team `PIX`, public GitHub access and isolation capabilities. Never print secrets, test writes, execute target code or change permissions. Mark anything you cannot verify as unknown.
 2. Check for the optional [ai_for_cpp reference](cpp.md) in an operator-provided checkout or a sibling of the directory containing the Scout workspace (`../../ai_for_cpp` from this checkout). Verify the pinned commit locally. If unavailable, propose the pinned online reference when network access is allowed, otherwise use target-native guidance. Do not install anything.
