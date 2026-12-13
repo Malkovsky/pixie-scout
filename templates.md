@@ -1,0 +1,149 @@
+# Linear templates for pixie-succinct
+
+Projects, issues and comments in the public `pixie-succinct` team are workspace-visible. Share results and discussion there. Use IDs or access-controlled references for restricted artifacts. Keep blind review packets, private messages and credentials off the board. For a rehearsal, fill in templates locally. Replace angle brackets and use `unknown` where evidence is missing. [Workflow](workflow.md) defines transitions, [fitness](fitness.md) defines points, and [publishing](publishing.md) defines permissions. A completed form grants none.
+
+## Project: bounded search direction
+
+```text
+Title: Search <repository set or ecosystem> for <workload/problem>
+Proposed by: <human/AI, name> | Owner: <owner> | Team: pixie-succinct
+Question: <what would count as a concrete application?>
+Search brief: <sources/repos, queries, inclusions, exclusions>
+Stop after: <coverage or time boundary>; deliver <issue links or empty report>
+Allocation: <human decision/ref, amount/unit, remaining; pending if none>
+Next: <actor, action, when>; AI proposals wait for human allocation.
+Completion: <scope actually searched, misses/limits, evidence, linked leads or none>
+```
+
+## Issue: one application
+
+```text
+Title: <target repo>: <workload> hits <concrete problem>
+Target/base revision: <repo@sha> | Optional project: <link/none>
+Source: <original report/permalink>; independent corroboration: <links/none>
+Repeated citations of the same source: <links/none>
+Affected users/workload: <who, input, observed symptom and evidence>
+Code/evidence permalinks: <revision + lines, benchmark, maintainer signal>
+Plausible Pixie application: <why it might address the symptom>
+Simpler alternative to compare: <non-Pixie fix/status quo>
+Duplicate check: <active AND closed queries by repo, workload and problem; hits>
+Existing match: <append evidence there instead of filing; keep its state>
+Related applications in other repos: <links and relationship>
+Contribution/AI policy: <links, constraints, prior-contact requirement>
+State / disposition / reason: <Backlog / pending / ...> | Owner: <name>
+Expected fitness: <benchmark + impact + ease + maintenance = n/65; assumptions>
+Verified fitness: <same breakdown; evidence or unknowns>; regressions: <details>
+Instance budget: <human allocation or unfunded; spent/remaining; no inheritance>
+Next action: <actor, bounded action, stop condition>; notify via <route/none>
+```
+
+## Temporary Linear claim and handback
+
+Follow [operations.md](operations.md) for orchestrator and enrollment rules. Keep one active owner per issue. Check for an existing claim or human takeover before starting. Delegates do not claim separately. Update last progress during work and release the claim at handback before ownership changes. Never automatically pick up Human review.
+
+```text
+Issue: <ref> | Active owner: <one owner> | Claim: <active / released>
+Runner: <id> | Session: <id> | Role: <role>
+Model: <id> | Provider: <id> | Variant: <reasoning variant or default>
+Start: <timestamp> | Last progress: <timestamp and concrete result>
+Handback: <pending or time, outcome, remaining work, next owner/action>
+```
+
+## Assignment brief and handback
+
+```text
+Issue/project: <ref> | Mode: <offline rehearsal / explicitly enrolled live work>
+Owner: <name> | Runner, run ID and role: <ids> | Enrollment/scope ref: <ref/none>
+Claim check: <current owner, competing claim or human takeover?>
+Input: <pinned artifacts>; deliver: <specific output>; out of scope: <limits>
+Allowed reads/writes/execution: <scope>; isolation check: <evidence or no execution>
+Stop: <budget/time, question answered, takeover or blocker>
+Handback: <spent, private output refs, what remains, next owner/action>
+Extension if needed: <unanswered question, extra cost, decision enabled>; wait for human.
+```
+
+## Experiment record and blind packet
+
+At `Investigation -> AI review`, queue the packet and close the worker's claim. Review is a separate assignment. At pickup, give a fresh independent reviewer only this block, its evidence, the rubric and the assignment constraints. Do not send the scored issue, author discussion, or links that reveal estimates. Preserve adverse results.
+
+```text
+Target/problem and source permalinks: <links and concrete claim to test>
+Baseline: <base SHA>; candidate: <exact private patch ID/digest against base>
+Alternatives: <what changed in each, including simpler non-Pixie option>
+Workload: <fixture/version, size/distribution, why representative>
+Environment: <hardware, OS, toolchain/deps, build flags>
+C++ method: <ai_for_cpp commit and skills used, or native method; adaptations and limits>
+Reproduce: <setup, build, correctness check, benchmark commands, expected outputs>
+Timed boundary: <start/end, included/excluded work>; metric/unit/direction: <...>
+Sampling: <warm-up, repetitions, ordering, variation>; raw outputs: <immutable refs>
+Baseline / candidate / alternative: <values in same units, spread and delta>
+Correctness, regressions and limitations: <checks/results, costs, unknowns>
+Adoption: <production diff count/convention, excluded tests/benchmarks, upkeep>
+Maintainer/workload evidence: <original benchmark, user reports, limits or unknown>
+```
+
+## Scorecards and discussion
+
+Use the first block twice. The worker keeps theirs outside the blind packet. The reviewer returns a dated independent copy before receiving the worker's. Preserve both originals.
+
+```text
+Role/run/date/patch: <worker or independent reviewer, id, timestamp, digest>
+Benchmark (25), impact (20), ease (10), maintenance (10):
+  Expected: <four values, total /65, rationale for each>
+  Verified: <four values, total /65, evidence for each; mark unknowns separately>
+Strongest objection: <how the apparent benefit could disappear>
+Test and result: <evidence/ref or missing test>; material regressions: <...>
+Recommendation: <next action and why>
+```
+
+```text
+Blind scorecard ref/time: <...>; worker scorecard disclosed at: <later time/ref>
+Reviewer objection and test: <what happened>; worker response: <evidence or concession>
+Final reviewer breakdown /65: <changes from blind estimate, why>
+Unresolved disagreement: <state both positions or none>
+Required test missing? <yes: return to Investigation with named test and owner / no>
+Reviewer verdict after complete discussion: <Approve / Consider / Reject> | Why: <...>
+Next state for any completed verdict: Human review | Handback: <human, brief ref, time>
+```
+
+## Human decision on first upstream PR
+
+```text
+Issue: <ref> | State: Human review | Discussion and outstanding objections: <refs>
+Reviewer verdict: <Approve / Consider / Reject, rationale ref> (advisory only)
+Approval package ID: <binds exact patch, evidence and PR text>
+Target repo/base: <...>; exact patch: <immutable private ref + digest>
+Benchmark evidence: <versioned record ID and restricted raw results ref>; limitations: <...>
+Exact proposed PR title/body: <versioned private text ref>
+PR text covers: <AI contribution, accountable human @handle, measured benefit,
+  workload/boundary, limitations and reproduction steps>
+Policy check: <link, verified compatibility>; open PR follow-up load: <count + obligations>
+Human decision, actor, time: <awaiting / decline / move Human review -> Integration>
+Publisher preflight: <check actual human move, same patch/evidence/text, no existing PR>
+Result: <private handback, existing PR link, or newly opened PR link>
+```
+
+A package change before opening requires a fresh human decision. An unrelated metadata edit such as a label does not. After an uncertain publication result, check upstream for an existing PR and recheck approval before retrying.
+
+## Decision, digest and human request
+
+```text
+Decision log: <issue, actor, time, old -> new state or unchanged>
+Evidence: <what changed>; reason: <measured negative / inconclusive / blocker / other>
+Next: <owner, action, trigger>; Postponed blocker: <what must clear; only human resumes>
+Upstream if applicable: <request, rejection/revisit condition, or verified merge link>
+Notification: <routine digest / targeted human request / one exceptional alert; why>
+```
+
+```text
+Private digest for <period/team>: <bounded searches completed, including empty results>
+<issue> | <finding/decision> | <evidence> | <spent/remaining> | <next actor/action>
+Open follow-ups: <PRs and who is waiting>; human decisions needed: <links or none>
+```
+
+```text
+To <human handle>, privately: <issue/PR> needs <specific decision>.
+Reason now: <maintainer awaiting answer or time-sensitive consequence>; evidence: <ref>
+Options and cost: <A/B>; recommendation: <why>; until answered: <paused action>
+Exceptional lead alert already sent? <check issue log; send at most once per lead>
+```

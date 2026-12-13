@@ -1,0 +1,56 @@
+# Runner operations
+
+These instructions rely on a trusted runner and an operator-approved profile. They cannot enforce access control. Use the [workflow](workflow.md) for decisions and [publishing rules](publishing.md) for execution and upstream access. Neither enrollment nor a command authorizes publication.
+
+## Enroll
+
+`/enroll` configures one installation. Use `~/.config/pixie-scout/<runner-id>.md` outside the checkout, with a simple local name such as `kilo-wsl-desktop`. If several profiles could apply, ask the operator which one matches. Never reuse another installation's enrollment.
+
+1. Inspect the current client, environment, available tools, model catalog and supported reasoning variants. Use read-only checks for Linear team `PIX`, public GitHub access and isolation capabilities. Never print secrets, test writes, execute target code or change permissions. Mark anything you cannot verify as unknown.
+2. Check for the optional [ai_for_cpp reference](cpp.md) in an operator-provided checkout or a sibling of the directory containing the Scout workspace (`../../ai_for_cpp` from this checkout). Verify the pinned commit locally. If unavailable, propose the pinned online reference when network access is allowed, otherwise use target-native guidance. Do not install anything.
+3. Show the operator the proposed record below. Separate observed capability from requested permission. Ask them to choose the allowed provider/model/variant combinations, preferred order, roles and limits. List changes on re-enrollment. No implicit approval of paid alternatives.
+4. Wait for explicit approval of the complete record before creating or replacing it. Save only the approved record locally, confirm the path and exit. If saving fails, report that enrollment did not complete. Do not post the profile to Linear. The operator can revoke it by marking it revoked or removing it.
+
+```text
+Runner ID / client / host / operator / approval date / active or revoked:
+Observed capabilities, including unverified items:
+ai_for_cpp source: <local path or online + commit, or unavailable>
+Linear workspace, team and permitted read/write actions:
+Allowed roles, delegation and checkout permissions:
+Execution isolation verified / target execution allowed:
+Approved pool in preference order (one row per combination):
+  provider | model ID | reasoning variant | fast or strong | cost constraints
+Other spending limits / expiry if any:
+```
+
+## Orchestrate
+
+`/orchestrate` runs at most **one bounded assignment in one stage**. An investigation can hand off to AI review, but conducting that review is another assignment. A bounded search on a project also counts as one assignment.
+
+`/orchestrate 30m` or `/orchestrate 4h` accepts one positive whole number followed by `m` or `h`. Reject other arguments before claiming work. Record the start time. Check elapsed wall time before each new dispatch, including after selection. At or beyond the limit, exit. Never interrupt an assignment because this timer expired. The timer does not extend an allocation or override a stop condition.
+
+1. Check the active local profile and confirm you are the sole designated orchestrator. Inspect the board, relevant comments, claims, recent feedback, budget and handoffs. Check required statuses by name. Don't invent a missing state or change team settings.
+2. Apply workflow priorities and select one eligible project search or issue assignment. Skip human-owned work, active claims, unresolved blockers, Human review, Postponed, Dropped and Released. Include pending human decisions in the brief. If nothing qualifies, report why and exit without polling.
+3. Select an approved model and delegate a bounded [role brief](roles.md) with scope, budget, stop condition and expected output. Use the claim procedure below. For an issue follow Work. For a project use the scout role and record the search results on the project. Keep the coordinator responsible for board updates when the delegate must be blind.
+4. Collect results, check evidence, log the handback and release the claim. Report what changed, spending, the next owner and outstanding decisions. Stop after one assignment by default. In timed mode refresh the board between assignments. Do not repeatedly dispatch a failed or blocked assignment without new evidence.
+
+## Work
+
+`/work PIX-42 [investigate|review|maintain]` handles one issue only. Validate the `PIX-` identifier and positive issue number before lookup. Reject extra arguments. A manual selection may prioritize this issue but cannot skip a gate. Infer the role from status when omitted. If a requested role conflicts with the state, explain and stop without mutation.
+
+| State | Action |
+|---|---|
+| Backlog or Investigation | `investigate`: verify selection and allocation, claim, then start or continue the worker brief. Hand off a complete experiment to AI review. |
+| AI review | `review`: coordinate the blind pass, worker response and final recommendation. Missing tests return to Investigation. Incomplete discussion stays in AI review. Completed discussion goes to Human review regardless of verdict. |
+| Integration | `maintain`: follow up on the linked open PR. If none exists, only a designated publisher may act after verifying the separate human gate. |
+| Human review, Postponed, Dropped, Released or unknown | Report the pending decision, blocker or disposition. Do not claim or advance. |
+
+For review, the command session coordinates access to Linear. Give a **different, fresh session** only the unscored packet, rubric and scope, never the scored description or previous conclusions. Prefer a different approved model family when available. The same model in a new session is acceptable. If blind review is unavailable, defer. Save the blind assessment before any discussion. Preserve disagreements in the final handoff.
+
+## Dispatch and claims
+
+Check the profile before each dispatch, including manually selected work. Require the relevant permissions, available allocation and verified execution isolation for any target code. Use fast models for retrieval, deduplication and routine checks, stronger ones for ambiguous experiments and skeptical review. Respect the approved provider, model, reasoning level and cost constraints. If a preferred option is unavailable, choose another approved combination. If the client cannot honor the selection or delegation permissions, defer rather than silently accepting a default.
+
+Use one active orchestrator. Other enrolled runners may take explicit human assignments on noncompeting items. Record a temporary [assignment](templates.md) on the Linear issue or project, separate from its status. Check the latest claim before and after recording yours. Linear edits are not atomic locks. If claims conflict, stop and ask the operator to resolve ownership. A delegate works under the same assignment, not a rival claim.
+
+Record meaningful progress with UTC timestamps. An old timestamp is a reason to check the last handoff, artifacts and runner activity, never proof of abandonment. Confirm release or obtain human reassignment before recovering. Recheck ownership before each write. On takeover, yield immediately. On completion or interruption, record evidence references, costs, unresolved questions and next action, then close your own claim. Keep the history.
