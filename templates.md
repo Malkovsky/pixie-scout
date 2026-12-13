@@ -10,7 +10,7 @@ Proposed by: <human/AI, name> | Owner: <owner> | Team: pixie-succinct
 Question: <what would count as a concrete application?>
 Search brief: <sources/repos, queries, inclusions, exclusions>
 Stop after: <coverage or time boundary>; deliver <issue links or empty report>
-Allocation: <human decision/ref, amount/unit, remaining; pending if none>
+Discovery: <allocated / run-funded / pending human allocation> | Spent: <time> | Remaining: <time or unset>
 Next: <actor, action, when>; AI proposals wait for human allocation.
 Completion: <scope actually searched, misses/limits, evidence, linked leads or none>
 ```
@@ -31,9 +31,10 @@ Existing match: <append evidence there instead of filing; keep its state>
 Related applications in other repos: <links and relationship>
 Contribution/AI policy: <links, constraints, prior-contact requirement>
 State / disposition / reason: <Backlog / pending / ...> | Owner: <name>
-Expected fitness: <benchmark + impact + ease + maintenance = n/65; assumptions>
+Repository snapshot: <UTC check time, stars, default branch, latest commit link and date>
+Expected fitness: <benchmark + impact + ease + maintenance + stars + activity = n/85; assumptions>
 Verified fitness: <same breakdown; evidence or unknowns>; regressions: <details>
-Instance budget: <human allocation or unfunded; spent/remaining; no inheritance>
+Investigation and review: <allocated / run-funded> | Spent: <time> | Remaining: <time or unset> | PR maintenance (exempt): <time>
 Next action: <actor, bounded action, stop condition>; notify via <route/none>
 ```
 
@@ -42,17 +43,31 @@ Next action: <actor, bounded action, stop condition>; notify via <route/none>
 Follow [operations.md](operations.md) for orchestrator and enrollment rules. Keep one active owner per issue. Check for an existing claim or human takeover before starting. Delegates do not claim separately. Update last progress during work and release the claim at handback before ownership changes. Never automatically pick up Human review.
 
 ```text
-Issue: <ref> | Active owner: <one owner> | Claim: <active / released>
+Issue/project: <ref> | Active owner: <one owner> | Claim: <active / released>
+Assignment ID: <unique across runs> | Assignment allowance: <time or scope boundary>
+Scout revision: <commit, local edits if any> | Authority: <manual request / weekly budget / open PR>
 Runner: <id> | Session: <id> | Role: <role>
 Model: <id> | Provider: <id> | Variant: <reasoning variant or default>
 Start: <timestamp> | Last progress: <timestamp and concrete result>
 Handback: <pending or time, outcome, remaining work, next owner/action>
 ```
 
+Use the [accounting rules](workflow.md#linear-time-accounting). Include the following in the usual results comment, never in an extra time-only comment. The duration is for this assignment alone. The description shows cumulative totals.
+
+```text
+Investigation completed | Assignment: run-123/task-2 | Runner: desktop
+Prototype passes the baseline tests. Next: independent review.
+Active: 32m | Charge: issue | Claim released: 14:32 UTC
+Allocated: 2h | Spent: 32m | Remaining: 1h 28m
+```
+
+For interruptions, replace `completed` with `interrupted` and note where to resume. Use `Charge: project` for discovery or `Charge: exempt` for open-PR maintenance.
+
 ## Assignment brief and handback
 
 ```text
 Issue/project: <ref> | Mode: <offline rehearsal / explicitly enrolled live work>
+Scout instructions: <commit and relevant local edits from coordinator>
 Owner: <name> | Runner, run ID and role: <ids> | Enrollment/scope ref: <ref/none>
 Claim check: <current owner, competing claim or human takeover?>
 Input: <pinned artifacts>; deliver: <specific output>; out of scope: <limits>
@@ -68,6 +83,7 @@ At `Investigation -> AI review`, queue the packet and close the worker's claim. 
 
 ```text
 Target/problem and source permalinks: <links and concrete claim to test>
+Repository snapshot: <UTC check time, stars, default branch, latest commit link and date>
 Baseline: <base SHA>; candidate: <exact private patch ID/digest against base>
 Alternatives: <what changed in each, including simpler non-Pixie option>
 Workload: <fixture/version, size/distribution, why representative>
@@ -88,9 +104,9 @@ Use the first block twice. The worker keeps theirs outside the blind packet. The
 
 ```text
 Role/run/date/patch: <worker or independent reviewer, id, timestamp, digest>
-Benchmark (25), impact (20), ease (10), maintenance (10):
-  Expected: <four values, total /65, rationale for each>
-  Verified: <four values, total /65, evidence for each; mark unknowns separately>
+Benchmark (25), impact (20), ease (10), maintenance (10), stars (10), activity (10):
+  Expected: <six values, total /85, rationale for each>
+  Verified: <six values, total /85, evidence for each; mark unknowns separately>
 Strongest objection: <how the apparent benefit could disappear>
 Test and result: <evidence/ref or missing test>; material regressions: <...>
 Recommendation: <next action and why>
@@ -99,7 +115,7 @@ Recommendation: <next action and why>
 ```text
 Blind scorecard ref/time: <...>; worker scorecard disclosed at: <later time/ref>
 Reviewer objection and test: <what happened>; worker response: <evidence or concession>
-Final reviewer breakdown /65: <changes from blind estimate, why>
+Final reviewer breakdown /85: <changes from blind estimate, why>
 Unresolved disagreement: <state both positions or none>
 Required test missing? <yes: return to Investigation with named test and owner / no>
 Reviewer verdict after complete discussion: <Approve / Consider / Reject> | Why: <...>

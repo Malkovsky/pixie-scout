@@ -71,7 +71,7 @@ helped author the work or saw its estimate, stop and request a different fresh r
 Identify the strongest concrete reason the result might not hold for users. Test it against
 the evidence (e.g. whether excluded setup dominates the end-to-end workload). Reproduce
 only if authorized and isolated. Say what you checked yourself versus what the author ran.
-Return your dated blind scorecard with four component scores, evidence, unknowns, strongest
+Return your dated blind scorecard with six component scores, evidence, unknowns, strongest
 objection, test outcome and recommendation. If a necessary test is missing, specify it.
 Stop here. The coordinator must retain this output before disclosing the worker estimate.
 ```

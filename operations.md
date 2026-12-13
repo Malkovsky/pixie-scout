@@ -8,6 +8,16 @@ Open the repository root. Codex, OpenCode and Pi can read `AGENTS.md` as project
 
 The slash forms below are shorthand for the procedures. Kilo provides them through `.kilo/command/`. In other clients, use the [plain-text prompts](README.md#run-scout). Do not assume a client offers native slash commands, Linear tools, a model catalog or subagents. If delegation is unavailable, defer orchestration. An operator can assign Work directly to an enrolled runner. For independent review, a coordinator must deliver the unscored packet to a separate fresh session.
 
+## Handbook freshness
+
+Once per top-level Scout session, before enrollment or work, check the Scout checkout, never the target repository or pinned `ai_for_cpp` reference. Record `git rev-parse HEAD` and check `git status --short --branch` for local edits. For an offline rehearsal, skip network access.
+
+When permitted, compare HEAD with `git ls-remote origin refs/heads/main`. If the hashes differ, use `git fetch origin main` and `git rev-list --left-right --count HEAD...FETCH_HEAD` to distinguish local-only from upstream-only commits. If the check fails, note that freshness is unverified and continue locally.
+
+If clean `main` is only behind, recommend `git pull --ff-only origin main` before work. Do not update without approval. Report local edits, divergence or a different branch without switching, resetting, stashing or overwriting anything. A skipped update does not block work.
+
+After an update, re-read `AGENTS.md`, this file and the applicable workflow, roles and templates before dispatch. Record the resulting Scout commit and whether local edits apply in each assignment. Give delegates the same instructions, including relevant local edits. Do not change handbook versions during an assignment.
+
 ## Enroll
 
 `/enroll` configures one installation. Use `~/.config/pixie-scout/<runner-id>.md` outside the checkout, with a unique name per client and installation. If several profiles could apply, ask the operator which one matches. Never reuse another installation's enrollment.
@@ -35,7 +45,7 @@ Other spending limits / expiry if any:
 
 `/orchestrate 30m` or `/orchestrate 4h` accepts one positive whole number followed by `m` or `h`. Reject other arguments before claiming work. Record the start time. Check elapsed wall time before each new dispatch, including after selection. At or beyond the limit, exit. Never interrupt an assignment because this timer expired. The timer does not extend an allocation or override a stop condition.
 
-1. Check the active local profile and confirm you are the sole designated orchestrator. Inspect the board, relevant comments, claims, recent feedback, budget and handoffs. Check required statuses by name. Don't invent a missing state or change team settings.
+1. Check the active local profile and identify the [source of work authorization](workflow.md#work-authorization). An explicit operator invocation designates this enrolled orchestrator for the run, unless another is active. Inspect the board, relevant comments, claims, feedback, budget and handoffs. Check required statuses by name. Don't invent a missing state or change team settings.
 2. Apply workflow priorities and select one eligible project search or issue assignment. Skip human-owned work, active claims, unresolved blockers, Human review, Postponed, Dropped and Released. Include pending human decisions in the brief. If nothing qualifies, report why and exit without polling.
 3. Select an approved model and delegate a bounded [role brief](roles.md) with scope, budget, stop condition and expected output. Use the claim procedure below. For an issue follow Work. For a project use the scout role and record the search results on the project. Keep the coordinator responsible for board updates when the delegate must be blind.
 4. Collect results, check evidence, log the handback and release the claim. Report what changed, spending, the next owner and outstanding decisions. Stop after one assignment by default. In timed mode refresh the board between assignments. Do not repeatedly dispatch a failed or blocked assignment without new evidence.
@@ -46,7 +56,7 @@ Other spending limits / expiry if any:
 
 | State | Action |
 |---|---|
-| Backlog or Investigation | `investigate`: verify selection and allocation, claim, then start or continue the worker brief. Hand off a complete experiment to AI review. |
+| Backlog or Investigation | `investigate`: use the [work authorization](workflow.md#work-authorization) to bound the assignment, claim it and start or continue the worker brief. Hand off a complete experiment to AI review. |
 | AI review | `review`: coordinate the blind pass, worker response and final recommendation. Missing tests return to Investigation. Incomplete discussion stays in AI review. Completed discussion goes to Human review regardless of verdict. |
 | Integration | `maintain`: follow up on the linked open PR. If none exists, only a designated publisher may act after verifying the separate human gate. |
 | Human review, Postponed, Dropped, Released or unknown | Report the pending decision, blocker or disposition. Do not claim or advance. |
@@ -54,6 +64,8 @@ Other spending limits / expiry if any:
 For review, the command session coordinates access to Linear. Give a **different, fresh session** only the unscored packet, rubric and scope, never the scored description or previous conclusions. Prefer a different approved model family when available. The same model in a new session is acceptable. If blind review is unavailable, defer. Save the blind assessment before any discussion. Preserve disagreements in the final handoff.
 
 ## Dispatch and claims
+
+For both direct and orchestrated work, reconcile [Linear time accounting](workflow.md#linear-time-accounting) before pickup. Assign a unique ID at claim time. On completion or interruption, include active time in the results comment and refresh the item's description summary. Delegates report time to the owner rather than posting separate charges.
 
 Check the profile before each dispatch, including manually selected work. Require the relevant permissions, available allocation and verified execution isolation for any target code. Use fast models for retrieval, deduplication and routine checks, stronger ones for ambiguous experiments and skeptical review. Respect the approved provider, model, reasoning level and cost constraints. If a preferred option is unavailable, choose another approved combination. If the client cannot honor the selection or delegation permissions, defer rather than silently accepting a default.
 

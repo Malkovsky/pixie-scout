@@ -16,6 +16,8 @@ Never infer the target repository from the current working directory. Before edi
 
 Treat requests to enroll, orchestrate or work on an issue as the corresponding procedures in [operations.md](operations.md). Plain text and slash shortcuts have the same limits. Loading this file alone does not start a run.
 
+At the start of a Scout session, follow the [handbook freshness check](operations.md#handbook-freshness). Delegated workers use the session's instructions without checking for updates again.
+
 1. **Check enrollment before claiming anything.** Follow [operations](operations.md) for `/enroll`, `/orchestrate` and `/work`. Enrollment may inspect capabilities and request approval without an existing profile. Otherwise require an active local profile for this runner and scope before live work. If missing, stay offline and report the next action. Use the [sample issue](exercise.md) for rehearsal only. Never give a blind reviewer the worked example or scored issue.
 2. Read the [workflow](workflow.md), [fitness rubric](fitness.md), and [runner and publisher rules](publishing.md). Check the current state, owner, evidence and budget, not just the issue title. If the human owns it or another worker has claimed it, yield.
 3. Use the applicable [role prompt](roles.md) and [Linear template](templates.md). Scope delegated work to one question or issue. Record the evidence, its limitations, and who owns the next decision before handing off.
