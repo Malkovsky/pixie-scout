@@ -1,6 +1,6 @@
-<img align="right" src="./logo.jpg" alt="Pixie Scout logo" width="200">
-
 # Pixie Scout
+
+<img align="right" src="./logo.jpg" alt="Pixie Scout logo" width="200">
 
 [![Linear: Scouting board](https://img.shields.io/badge/Linear-Scouting%20board-5E6AD2?logo=linear&logoColor=white)](https://linear.app/pixie-succinct/view/fb368ad5-ed05-4a14-b992-575b641a9993)
 
