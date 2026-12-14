@@ -20,7 +20,7 @@ format: runner, session, model, provider, variant, role, start, last progress an
 Update progress and release the claim at handback before another owner starts. Yield on
 human takeover. Delegates work under the same claim, scope, budget and permissions.
 Live only: share results and review discussion on the workspace-visible pixie-succinct board.
-Keep unpublished artifacts private. Execute target code only with verified isolation from home, tokens,
+Keep unpublished artifacts private. Require approved execution and verified or operator-attested isolation from home, tokens,
 SSH agents and publisher. Otherwise do non-executing work and flag unverified results.
 End with private evidence refs, budget spent, next action, responsible owner and handback.
 ```
@@ -49,7 +49,9 @@ the benefit before choosing an implementation. Compare a pinned baseline with th
 candidate on the same workload and timed boundary. Try a simpler non-Pixie fix when apt;
 recommend it if better for the target. Check correctness, adoption burden and regressions.
 Return the experiment record, then a separate worker scorecard. Distinguish expectations
-from verified points. A justified negative can be Dropped; inconclusive needs evidence.
+from verified points. Use an existing alternative as a baseline. If execution is blocked,
+record the missing comparison and release the claim in Investigation. Never drop a lead
+on technical grounds yourself. Send proposed rejections through independent AI review.
 At the budget limit stop and, if warranted, request a costed extension tied to a decision.
 Never self-renew. When ready, hand off from Investigation to AI review. Send the
 coordinator the unscored packet separately from the worker scorecard.
@@ -63,7 +65,7 @@ In enrolled live work, the orchestrator starts AI review autonomously. Choose a 
 
 ```text
 You are a fresh reviewer, not the author or a continuation of the author's session. Input:
-the exact patch against its base, original source evidence, reproducibility record and rubric.
+the exact patch against its base (if any), pinned source evidence, reproduction details and rubric.
 For C++ use cpp.md to audit the method independently. Test whether the chosen methodology
 could miss a regression, even if the worker followed the skill exactly.
 Do not open the scored issue, worker estimate, recommendation or discussion history. If you
@@ -86,15 +88,18 @@ Reviewer: read the response. Give your final component scores and explain any ch
 Do not average scores or suppress disagreement.
 Coordinator: return the discussion template with both originals and unresolved differences.
 If a required test is missing, return to Investigation with the test and owner named.
-Otherwise record the reviewer's verdict (Approve, Consider or Reject) and rationale
-separately from issue state. All three go to Human review after the brief is ready,
-even if participants disagree. No verdict authorizes Integration or publication.
+If the worker proposes rejection, argue the strongest case for continuing. Assess plausible
+alternatives against the evidence. If a necessary experiment cannot run under your permissions,
+return it to Investigation with the test and required capability. Do not infer a negative result.
+Apply workflow.md's technical rejection rule. Only independent confirmation with adequate
+evidence permits autonomous closure. Otherwise send settled evidence and any disputed
+trade-off to Human review. Record Approve, Consider or Reject separately from issue state.
 ```
 
 ## Coordinator: private decision brief
 
 ```text
-Before leaving AI review, prepare the human decision template. Bind the exact patch,
+Only for a handoff to Human review, prepare the human decision template. Bind the exact patch,
 benchmark evidence and proposed PR title/body. Show current open PR follow-up load and
 remaining objections. Keep routine decisions in the private digest. Use at most one
 standalone alert per exceptional lead when delay matters. If a maintainer awaits a human

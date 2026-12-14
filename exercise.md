@@ -79,7 +79,11 @@ Accounting check: a human comments `Budget: 2h` on an issue. Investigation takes
 | Target policy requires discussion before a PR | Record that prerequisite as the blocker; Postponed. Only the human handles prior contact and decides when to resume. |
 | Operator requests two hours, no weekly budget, human tree project and concrete leads lack individual budgets | Orchestrator can allocate work to either. An AI-proposed direction without human funding must wait. |
 | Scheduler requests two hours, weekly budget exhausted, another PR is open | Skip new research. Open-PR follow-up is exempt. |
-| Fair comparison shows no benefit, versus timings too noisy to tell | Worker may Drop the justified negative with evidence. Noise is inconclusive: stay in Investigation for a discriminating check if funded, or record the blocker and seek a decision. |
+| Bubblewrap installed or Docker available | Ask which execution mode to use. A passing probe alone grants no permission to build targets. |
+| Operator confirms responsibility for a dedicated VM and authorizes builds there | Builds may run inside that VM only. No host fallback, publishing permission or access to bot credentials follows. |
+| A static-only runner finds an existing vector implementation | Use the vector as a benchmark baseline. Keep Investigation blocked for a capable runner and release the claim. |
+| Direct replacement breaks observable IDs | Examine alternatives preserving IDs. One broken approach cannot justify dropping the lead. |
+| Fair comparison shows no benefit | Worker proposes rejection. Only after an independent reviewer challenges and confirms it may the reviewer mark Dropped. Noisy timings return to Investigation. |
 | Patch changes after approval but before first open | Publisher holds, as in `Q2`. Changed patch, benchmark evidence or PR text needs a fresh human decision; issue metadata alone does not. |
 | Maintainer requests a new Pixie feature on an open PR | Agent pauses and sends a targeted request to the human: Postponed with a corresponding Pixie issue, or Dropped as won't fix. No unilateral feature work. |
 | Upstream approves but has not merged | Owner keeps Integration; record approval, check for merge evidence, then mark Released only after verification. |

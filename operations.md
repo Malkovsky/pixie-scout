@@ -24,7 +24,7 @@ After an update, re-read `AGENTS.md`, this file and the applicable workflow, rol
 
 1. Inspect the current client, environment, available tools, model catalog and supported reasoning variants. Use read-only checks for Linear team `PIX`, public GitHub access and isolation capabilities. Never print secrets, test writes, execute target code or change permissions. Mark anything you cannot verify as unknown.
 2. Check for the optional [ai_for_cpp reference](cpp.md) in an operator-provided checkout or a sibling of the directory containing the Scout workspace (`../../ai_for_cpp` from this checkout). Verify the pinned commit locally. If unavailable, propose the pinned online reference when network access is allowed, otherwise use target-native guidance. Do not install anything.
-3. Show the operator the proposed record below. Separate observed capability from requested permission. Ask them to choose the allowed provider/model/variant combinations, preferred order, roles and limits. List changes on re-enrollment. No implicit approval of paid alternatives.
+3. Ask the [execution question](#execution-decision) before presenting the proposed profile. Record the answer separately from tool availability. Ask the operator to choose the allowed provider/model/variant combinations, preferred order, roles and limits. List changes on re-enrollment. No implicit approval of paid alternatives.
 4. Wait for explicit approval of the complete record before creating or replacing it. Save only the approved record locally, confirm the path and exit. If saving fails, report that enrollment did not complete. Do not post the profile to Linear. The operator can revoke it by marking it revoked or removing it.
 
 ```text
@@ -33,11 +33,26 @@ Observed capabilities, including unverified items:
 ai_for_cpp source: <local path or online + commit, or unavailable>
 Linear workspace, team and permitted read/write actions:
 Allowed roles, delegation and checkout permissions:
-Execution isolation verified / target execution allowed:
+Execution mode: <bubblewrap / docker / operator-managed / static-only>
+Boundary: <environment, configuration, date, probe results or operator confirmation, limits>
+Target execution: <disabled / explicitly approved actions and scope>
 Approved pool in preference order (one row per combination):
   provider | model ID | reasoning variant | fast or strong | cost constraints
 Other spending limits / expiry if any:
 ```
+
+### Execution decision
+
+During enrollment and re-enrollment, ask **How should this runner execute third-party code?** Present all four options and wait for a choice. Do not infer consent from installed tools or an investigator role.
+
+| Choice | Enrollment action |
+|---|---|
+| Bubblewrap (recommended on compatible Linux/WSL hosts) | With consent, run `bash probe-bwrap.sh` from Scout. Review the [probe limits](publishing.md#execution-checks) and proposed build mounts. |
+| Docker | With consent, verify an operator-approved local toolchain image and its container settings using the [execution checks](publishing.md#execution-checks). Do not pull images or install tools implicitly. |
+| Operator-managed security | Ask the operator to name the environment and explicitly confirm: “I take responsibility for isolating third-party builds in this environment and keeping host data and credentials out of reach.” Record the confirmation and scope as operator-attested, not independently verified. No additional sandbox probe is required. |
+| Static-only | Permit source analysis, discovery and evidence review only. No target configuration, compilation, tests or benchmarks. |
+
+For any execution mode other than static-only, report the boundary and its limitations, then explicitly ask which configure, build, test and benchmark actions the operator authorizes. Record the answer separately. An absent answer, failed check or missing attestation leaves execution disabled. Offer another choice or defer setup; never silently fall back to host execution. Reconfirm if the environment changes. Existing profiles remain restricted until re-enrolled. No choice changes publishing permissions.
 
 ## Orchestrate
 
@@ -57,7 +72,7 @@ Other spending limits / expiry if any:
 | State | Action |
 |---|---|
 | Backlog or Investigation | `investigate`: use the [work authorization](workflow.md#work-authorization) to bound the assignment, claim it and start or continue the worker brief. Hand off a complete experiment to AI review. |
-| AI review | `review`: coordinate the blind pass, worker response and final recommendation. Missing tests return to Investigation. Incomplete discussion stays in AI review. Completed discussion goes to Human review regardless of verdict. |
+| AI review | `review`: coordinate the blind pass, worker response and final recommendation. Apply the [technical rejection rule](workflow.md#technical-rejections). Missing tests return to Investigation. Incomplete discussion stays in AI review. |
 | Integration | `maintain`: follow up on the linked open PR. If none exists, only a designated publisher may act after verifying the separate human gate. |
 | Human review, Postponed, Dropped, Released or unknown | Report the pending decision, blocker or disposition. Do not claim or advance. |
 
@@ -65,9 +80,11 @@ For review, the command session coordinates access to Linear. Give a **different
 
 ## Dispatch and claims
 
+Match execution requirements to the runner before claiming. Skip execution-only assignments on static-only runners. If an investigation reaches that boundary, keep it in Investigation, record the missing test and required capability, and release the claim. Route it to a capable enrolled runner when available. Skip repeat pickup by runners with the same blocker.
+
 For both direct and orchestrated work, reconcile [Linear time accounting](workflow.md#linear-time-accounting) before pickup. Assign a unique ID at claim time. On completion or interruption, include active time in the results comment and refresh the item's description summary. Delegates report time to the owner rather than posting separate charges.
 
-Check the profile before each dispatch, including manually selected work. Require the relevant permissions, available allocation and verified execution isolation for any target code. Use fast models for retrieval, deduplication and routine checks, stronger ones for ambiguous experiments and skeptical review. Respect the approved provider, model, reasoning level and cost constraints. If a preferred option is unavailable, choose another approved combination. If the client cannot honor the selection or delegation permissions, defer rather than silently accepting a default.
+Check the profile before each dispatch, including manually selected work. Require the relevant permissions and available allocation. For target execution, match the approved scope and verified or operator-attested environment. Use fast models for retrieval, deduplication and routine checks, stronger ones for ambiguous experiments and skeptical review. Respect the approved provider, model, reasoning level and cost constraints. If a preferred option is unavailable, choose another approved combination. If the client cannot honor the selection or delegation permissions, defer rather than silently accepting a default.
 
 Use one active orchestrator. Other enrolled runners may take explicit human assignments on noncompeting items. Record a temporary [assignment](templates.md) on the Linear issue or project, separate from its status. Check the latest claim before and after recording yours. Linear edits are not atomic locks. If claims conflict, stop and ask the operator to resolve ownership. A delegate works under the same assignment, not a rival claim.
 

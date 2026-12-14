@@ -8,7 +8,15 @@ A single orchestrator assigns automated work and never picks up Human review. Ma
 
 ## Build boundary
 
-Run target code, including configure steps and tests, in disposable storage with only the source, dependencies, toolchain and resources that experiment requires. Keep the host home directory, SSH agent, host-control sockets, model keys, Linear token, and publishing credentials out of reach; restrict network and filesystem access to what the experiment needs. Keep checkouts, branches and benchmark artifacts private. Never push a prototype to a public fork as a way to share it with a reviewer. When isolation cannot be verified, do not execute the checkout. Discovery and document review can proceed within their own scopes.
+Run target code, including configure steps and tests, in disposable storage with only the source, dependencies, toolchain and resources that experiment requires. Keep the host home directory, SSH agent, host-control sockets, model keys, Linear token, and publishing credentials out of reach; restrict network and filesystem access to what the experiment needs. Keep checkouts, branches and benchmark artifacts private. Never push a prototype to a public fork as a way to share it with a reviewer. Require the [enrolled execution boundary and explicit permission](operations.md#execution-decision). Discovery and document review can proceed within their own scopes.
+
+## Execution checks
+
+Use only a synthetic test during enrollment. For Bubblewrap, [the probe](probe-bwrap.sh) assumes a merged `/usr` Linux installation with Bash, `findmnt` and GCC. It tests a read-only toolchain, temporary storage, hidden host paths, cleared marker variables, separate namespaces and C++20 compilation. It does not mount a target, limit resource usage or certify arbitrary build configurations. Check any extra mounts and network access before using them. Never mount a shared checkout containing credentials.
+
+For Docker, record the local image digest. Run a disposable non-root container with networking disabled, a read-only root, executable scratch storage, no host sockets, no inherited secrets, no added privileges and no host source mounts for the probe. Verify the actual settings and run the same synthetic compiler test. Check that host paths and marker variables are absent. An accessible Docker daemon alone proves nothing.
+
+For operator-managed security, rely on the recorded operator confirmation only within its named environment, such as a dedicated disposable VM. If the actual boundary differs from the approved one or exposes credentials, stop before executing code.
 
 Use separate identities for tracker updates, read-only briefs and upstream publication. Provide publisher access only to the component that publishes the authorized revision. It should not execute repository code or hooks. Markdown does not enforce these boundaries; the operator must verify the runner and the publisher before enabling them.
 

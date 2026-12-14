@@ -66,14 +66,15 @@ Use the state names below. Log the actor, evidence, next action and owner at eac
 | Backlog -> Dropped or Postponed | Human triaging a lead, or scout recording a policy requiring prior discussion | Human may discard with a reason or defer with a revisit condition. For required prior discussion the scout postpones; only the human may initiate it. | Digest; alert once for a strong time-sensitive lead |
 | Backlog -> Investigation | Assigned worker at score-based pickup, or human selecting an issue | Record claim, budget and test question. Check contribution and AI policies early; compare a private candidate against baseline. | Digest |
 | Investigation -> Investigation | Worker | Record the gap and the discriminating test. If evidence is inconclusive, continue only within budget or stop for allocation. | Digest; identify any allocation decision |
-| Investigation -> Dropped | Worker or human | Record a justified negative result, or a decisive prohibition, with evidence and any reason to revisit. Stop work. | Digest |
-| Investigation -> AI review | Worker | Hand off the exact candidate and evidence for a separate blind review assignment. | Digest |
+| Investigation -> Dropped | Human declining work or worker documenting an explicit upstream prohibition | Cite the decision or policy. This route excludes technical rejections and local execution restrictions. | Digest |
+| Investigation -> AI review | Worker | Hand off the exact candidate and evidence, or pinned evidence of a fundamental incompatibility, for independent assessment. | Digest |
+| AI review -> Dropped | Independent reviewer confirming a worker's proposed technical rejection | Apply the technical rejection rule below. Record the evidence, objection, response and revisit condition. | Digest |
 | AI review -> Investigation | Reviewer | Identify missing or invalid evidence and the bounded test needed. Review the revised evidence afresh. | Digest |
 | AI review -> Human review | Reviewer after objection discussion | Attach the review record and recommendation. Hand the decision to the accountable human even if disagreement remains. | Digest with decision needed and open follow-up load |
 | Human review -> Investigation | Human | Return missing or invalid evidence for a bounded test and fresh review. | Digest |
 | Human review -> Integration | **Human only** | Record the decision on the exact package under [publishing.md](publishing.md). Only this move authorizes opening the first upstream PR. The designated publisher checks the gate before opening. | Digest with decision and open follow-up load |
 | Integration -> Human review or Investigation (before opening) | Owner or publisher detecting a changed package | Stop publication if the patch, benchmark evidence or PR text changes. Return to Investigation if evidence or review no longer covers the change, otherwise to Human review for a fresh decision. Metadata-only edits do not cancel approval. | Digest requesting decision |
-| Investigation, AI review, Human review or Integration -> Postponed | Owner identifying a concrete blocker; human decides a requested Pixie feature | Record blocker, resolution condition and next human action. Required prior upstream discussion belongs to the human; the agent makes no advance contact. For a requested feature, record the corresponding Pixie issue if the human chooses postponement. | Digest; targeted request if a maintainer awaits a decision |
+| Investigation, AI review, Human review or Integration -> Postponed | Owner identifying an external blocker; human decides a requested Pixie feature | Record blocker, resolution condition and next human action. Required prior upstream discussion belongs to the human; the agent makes no advance contact. For a requested feature, record the corresponding Pixie issue if the human chooses postponement. | Digest; targeted request if a maintainer awaits a decision |
 | Postponed -> Investigation | **Human only** | Record what resolved the blocker, owner and budget. Recheck evidence; prior publication approval does not carry forward. If a PR already exists, retain its link and never open a duplicate. | Digest |
 | Postponed -> Integration (existing open PR only) | **Human only** | Resume follow-up on the linked, verified open PR after its blocker is resolved. No new PR is authorized. | Digest |
 | Integration -> Integration (open PR) | Assigned integration owner | Record feedback, integration-only changes and retest results on the existing PR. If a revision invalidates the benefit, pause before pushing and seek a decision. Approval or a release tag alone leaves the issue here. | Digest; targeted request for a pending human decision |
@@ -86,7 +87,15 @@ In Investigation, pin the baseline and exact candidate. Record the workload, env
 
 **AI review** is a distinct started stage. Give a fresh reviewer who did not author the work the exact patch, source evidence and reproduction details. Keep the worker's estimate and conclusions hidden until the reviewer records an independent score and strongest objection. Test the objection, then compare assessments and discuss the result with the worker. Record the test, worker response, final score and unresolved disagreements. Stay in AI review while discussion is incomplete. Missing evidence needed to judge the claim sends the issue back to Investigation.
 
-Record **Recommendation** separately from fitness and state: **Approve**, **Consider** or **Reject**, with reasons. All three go to Human review after discussion. None authorizes publication or closes the issue.
+Record **Recommendation** separately from fitness and state: **Approve**, **Consider** or **Reject**, with reasons. A verdict alone never closes an issue or authorizes publication. Send completed reviews to Human review unless the following rule applies.
+
+## Technical rejections
+
+Discovery can filter weak candidates before filing. Once investigation starts, a worker may propose but never finalize a technical rejection. A performance rejection requires a fair measured comparison on the relevant workload. Use existing alternatives as baselines. A benchmark can be omitted only when pinned evidence establishes a fundamental incompatibility with a required behavior across plausible approaches. Explain why measurement could not change that conclusion.
+
+After the blind pass, the independent reviewer must make the strongest case for continuing. Test whether the evidence rules out the opportunity or only one implementation. Only a documented rejection proposed by the worker and independently confirmed after this exchange can move directly from AI review to Dropped. Return a viable alternative or missing experiment to Investigation. Send a well-evidenced disagreement about trade-offs to Human review.
+
+Unverified isolation, missing permission, build failure, exhausted budget and inconclusive measurements are not negative results. Keep the issue in Investigation with the blocker, next test and required resources. Release the claim. A low score can change priority, never substitute for evidence.
 
 ## Notifications
 

@@ -71,7 +71,7 @@ Scout instructions: <commit and relevant local edits from coordinator>
 Owner: <name> | Runner, run ID and role: <ids> | Enrollment/scope ref: <ref/none>
 Claim check: <current owner, competing claim or human takeover?>
 Input: <pinned artifacts>; deliver: <specific output>; out of scope: <limits>
-Allowed reads/writes/execution: <scope>; isolation check: <evidence or no execution>
+Allowed reads/writes/execution: <scope>; boundary: <verified mode, operator attestation or static-only>
 Stop: <budget/time, question answered, takeover or blocker>
 Handback: <spent, private output refs, what remains, next owner/action>
 Extension if needed: <unanswered question, extra cost, decision enabled>; wait for human.
@@ -84,7 +84,8 @@ At `Investigation -> AI review`, queue the packet and close the worker's claim. 
 ```text
 Target/problem and source permalinks: <links and concrete claim to test>
 Repository snapshot: <UTC check time, stars, default branch, latest commit link and date>
-Baseline: <base SHA>; candidate: <exact private patch ID/digest against base>
+Baseline: <base SHA>; candidate: <exact private patch ID/digest or no patch>
+If no benchmark: <pinned mandatory behavior and evidence ruling out viable alternatives>
 Alternatives: <what changed in each, including simpler non-Pixie option>
 Workload: <fixture/version, size/distribution, why representative>
 Environment: <hardware, OS, toolchain/deps, build flags>
@@ -119,7 +120,9 @@ Final reviewer breakdown /85: <changes from blind estimate, why>
 Unresolved disagreement: <state both positions or none>
 Required test missing? <yes: return to Investigation with named test and owner / no>
 Reviewer verdict after complete discussion: <Approve / Consider / Reject> | Why: <...>
-Next state for any completed verdict: Human review | Handback: <human, brief ref, time>
+If rejection proposed: <strongest case for continuing, alternatives tested, response, independent confirmation or disagreement>
+Next: <Investigation for missing evidence / Dropped only under technical rejection rule / Human review for decision>
+Handback: <owner, evidence ref, revisit condition or next test, time>
 ```
 
 ## Human decision on first upstream PR
