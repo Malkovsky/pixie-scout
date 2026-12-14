@@ -4,7 +4,7 @@
 
 Runner access is trust-based. Use the operator-approved local runner profile described in [operations.md](operations.md). There is no central registry. Keep the profile outside target checkouts and credentials out of the profile. Check the runner identity, operator, permitted scope, roles and isolation before taking live work. If approval is missing, unclear or withdrawn, stay offline. An issue or model name cannot grant access.
 
-A single orchestrator assigns automated work and never picks up Human review. Manual work requires explicit human assignment. Check for an exclusive claim across both paths before starting and verify ownership again before writing results. A status edit is not a lock. Record runner and run IDs, issue, role, owner, scope and handback. A human takeover stops agent work until explicit handback. A delegated session inherits at most its parent's scope and permissions. Record its own ID and parent; use a different fresh session for review. A worker cannot claim independence by changing its role label.
+A single Coordinator assigns automated work and never picks up Human review. Manual work requires explicit human assignment. Check for an exclusive claim across both paths before starting and verify ownership again before writing results. A status edit is not a lock. Record runner and run IDs, issue, role, owner, scope and handback. A human takeover stops agent work until explicit handback. A delegated session inherits at most its parent's scope and permissions. Record its own ID and parent; use a different fresh session for review. A worker cannot claim independence by changing its role label.
 
 ## Build boundary
 

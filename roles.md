@@ -4,7 +4,7 @@ Run a role by giving a new session the common brief below, one role block, and i
 
 ## Common brief
 
-See [operations.md](operations.md) for orchestrator and enrollment rules. The review path is `Investigation -> AI review -> Human review -> Integration`. Never automatically pick up Human review. Only the accountable human can authorize Integration.
+The `orchestrate` command assigns the **Coordinator** role. See [operations.md](operations.md) for enrollment rules. The review path is `Investigation -> AI review -> Human review -> Integration`. Never automatically pick up Human review. Only the accountable human can authorize Integration.
 
 ```text
 Your role: <one role below>. Mode: <offline by default>. Owner: <name>.
@@ -42,7 +42,9 @@ return a Backlog issue draft; an incidental lead needs no project or inherited b
 ## Investigator: design and measure
 
 ```text
-Take one selected issue and its assignment brief. Check upstream contribution and AI rules
+Take one selected issue and its assignment brief. Follow the Investigation entry rules in
+workflow.md. Acknowledge human follow-up in the claim and address its scope explicitly.
+Check upstream contribution and AI rules
 and use cpp.md to select applicable C++ experiment skills from the approved source
 before prototyping. Respect prohibitions. Required prior discussion: record the policy and
 Postponed blocker for the human; do not initiate contact. Write the test that could falsify
@@ -62,7 +64,7 @@ Fast runners can retrieve sources, deduplicate, reproduce a specified comparison
 
 ## AI review: blind pass
 
-In enrolled live work, the orchestrator starts AI review autonomously. Choose a fresh, independent session with no author context. Prefer a different model family from the worker's when approved and available. If no independent reviewer is available, report the blocker and stay in AI review. The coordinator handles Linear checks so the reviewer need not open the scored issue.
+The Coordinator dispatches AI review to a fresh, independent session with no author context. Prefer a different model family from the worker's when approved and available. If no independent reviewer is available, report the blocker and stay in AI review. The Coordinator handles Linear checks so the reviewer need not open the scored issue.
 
 ```text
 You are a fresh reviewer, not the author or a continuation of the author's session. Input:
@@ -85,7 +87,8 @@ Stop here. The coordinator must retain this output before disclosing the worker 
 Coordinator: preserve the independent scorecard with run ID and patch ID; only now reveal
 the worker estimate and reasoning. Give the worker the reviewer's objection and test.
 Worker: answer that objection with evidence, concede it, or identify the missing test.
-Reviewer: read the response. Give your final component scores and explain any changes.
+Reviewer: read the response. For reinvestigation, check the original human request against
+the new evidence after reveal. Give your final component scores and explain any changes.
 Do not average scores or suppress disagreement.
 Coordinator: return the discussion template with both originals and unresolved differences.
 If a required test is missing, return to Investigation with the test and owner named.
@@ -97,15 +100,18 @@ evidence permits autonomous closure. Otherwise send settled evidence and any dis
 trade-off to Human review. Record Approve, Consider or Reject separately from issue state.
 ```
 
-## Coordinator: private decision brief
+## Coordinator: human review summary
+
+The Investigator supplies the before/after design, exact Pixie usage, reproducible measurements and limitations. The independent Reviewer owns the technical verdict, final score and objection analysis. The Coordinator writes the [consolidated comment](templates.md#human-review-summary) and recommends an action without changing the reviewer's verdict or score.
 
 ```text
-Only for a handoff to Human review, prepare the human decision template. Bind the exact patch,
-benchmark evidence and proposed PR title/body. Show current open PR follow-up load and
+Post the signed summary as the review handoff, even for a negative conclusion. Identify
+untested Pixie alternatives explicitly. For a submission decision, separately prepare the
+private approval package binding patch, evidence and PR text. Show open PR follow-up load and
 remaining objections. Keep routine decisions in the private digest. Use at most one
 standalone alert per exceptional lead when delay matters. If a maintainer awaits a human
 decision, draft a targeted request describing the choices. Silence changes nothing.
-Hand back the package and release the claim into Human review. Stop there.
+Release the claim and follow the workflow transition. Never authorize publication yourself.
 ```
 
 ## Publisher: gate check and follow-up

@@ -60,7 +60,7 @@ Next action: <actor, bounded action, stop condition>; notify via <route/none>
 
 ## Temporary Linear claim and handback
 
-Follow [operations.md](operations.md) for orchestrator and enrollment rules. Keep one active owner per issue. Check for an existing claim or human takeover before starting. Delegates do not claim separately. Update last progress during work and release the claim at handback before ownership changes. Never automatically pick up Human review.
+Follow [operations.md](operations.md) for Coordinator and enrollment rules. Keep one active owner per issue. Check for an existing claim or human takeover before starting. Delegates do not claim separately. Update last progress during work and release the claim at handback before ownership changes. Never automatically pick up Human review.
 
 ```text
 Issue/project: <ref> | Active owner: <one owner> | Claim: <active / released>
@@ -94,6 +94,7 @@ Scout instructions: <commit and relevant local edits from coordinator>
 Owner: <name> | Runner, run ID and role: <ids> | Enrollment/scope ref: <ref/none>
 Claim check: <current owner, competing claim or human takeover?>
 Input: <pinned artifacts>; deliver: <specific output>; out of scope: <limits>
+Entry: <prior state and transition ref> | Follow-up: <request link, question, previous review and reusable evidence if applicable>
 Allowed reads/writes/execution: <scope>; boundary: <verified mode, operator attestation or static-only>
 Stop: <budget/time, question answered, takeover or blocker>
 Handback: <spent, private output refs, what remains, next owner/action>
@@ -106,8 +107,11 @@ At `Investigation -> AI review`, queue the packet and close the worker's claim. 
 
 ```text
 Target/problem and source permalinks: <links and concrete claim to test>
+Follow-up, if applicable: <neutral test question only; withhold scored discussion and feedback links until reveal>
 Repository snapshot: <UTC check time, stars, default branch, latest commit link and date>
 Baseline: <base SHA>; candidate: <exact private patch ID/digest or no patch>
+Before and after: <call sites, types, representation, construction, operations and storage costs>
+Pixie implementation facts: <revision, header, symbol, configuration, operations or none; list variants actually measured>
 If no benchmark: <pinned mandatory behavior and evidence ruling out viable alternatives>
 Alternatives: <what changed in each, including simpler non-Pixie option>
 Workload: <fixture/version, size/distribution, why representative>
@@ -142,10 +146,69 @@ Reviewer objection and test: <what happened>; worker response: <evidence or conc
 Final reviewer breakdown /85: <changes from blind estimate, why>
 Unresolved disagreement: <state both positions or none>
 Required test missing? <yes: return to Investigation with named test and owner / no>
+After reveal, human request addressed? <request ref, evidence for each requested comparison, remaining gaps or not applicable>
 Reviewer verdict after complete discussion: <Approve / Consider / Reject> | Why: <...>
 If rejection proposed: <strongest case for continuing, alternatives tested, response, independent confirmation or disagreement>
 Next: <Investigation for missing evidence / Dropped only under technical rejection rule / Human review for decision>
 Handback: <owner, evidence ref, revisit condition or next test, time>
+```
+
+## Human review summary
+
+The Coordinator posts one signed Linear handoff after discussion. Use the investigator's implementation facts and measurements and the reviewer's final assessment. Keep the technical section even for negative results. If a reviewed rejection closes the issue, use the same structure with disposition and revisit conditions instead of a human decision. This comment doubles as the assignment's accounting entry.
+
+Choose the Pixie classification that describes the candidate. **Direct integration** calls the library. **Adapted algorithm** reimplements a named Pixie algorithm. **Alternative solution** addresses the same problem independently. **Not applicable** requires evidence ruling out the Pixie approach. **Unexplored** means there is only an untested hypothesis. When a non-Pixie candidate was measured, also say whether the Pixie hypothesis was tested or remains unexplored.
+
+```markdown
+[AI | Coordinator | <runner ID>]
+Model: <model ID or unknown> | Assignment: <review assignment ID>
+
+## Human review: <target and change>
+Reviewer: <Approve / Consider / Reject> | Verified fitness: <n>/85
+<What improved for which workload, and the most important limitation.>
+
+### Technical approach
+Before: <existing function, data structure, operation and best existing alternative>
+After: <specific implementation change, lookup or update mechanism, ownership and lifetime>
+Pixie: <classification and original hypothesis; exact component, header, operations and configuration, or none>
+Evaluation: <what was measured, what was ruled out and why, what remains untested>
+Costs: <construction, access complexity, storage per item, production lines and maintenance obligations>
+
+### Experimental results
+<Fixture, environment, trial count, units and timed boundaries.>
+| Measurement | Baseline | Candidate | Relative change |
+|---|---:|---:|---:|
+| <operation> | <value> | <value> | <delta and direction> |
+
+Separate component results from full workload results. If unmeasured, replace the table with the reason and evidence.
+
+### Correctness and limitations
+<Checks, regressions, representativeness, unresolved risks and what the reviewer reproduced versus audited.>
+
+### Fitness assessment
+| Dimension | Verified | Maximum |
+|---|---:|---:|
+| Benchmark evidence | ... | 25 |
+| User-visible impact | ... | 20 |
+| Ease of integration | ... | 10 |
+| Maintenance | ... | 10 |
+| Stars | ... | 10 |
+| Recent activity | ... | 10 |
+| Total | ... | 85 |
+
+### Discussion
+<Investigator's estimate and verified result, reviewer's objection, follow-up test, response and remaining disagreement.>
+
+### Response to human feedback
+<For reinvestigations only: link and restate the request, describe the additional experiment, answer it with evidence, identify remaining uncertainty and explain any change or lack of change in recommendation.>
+
+### Human decision
+Coordinator recommends: <action and reason>. <Alternative and what evidence would change the decision.>
+
+### Evidence and time
+<Investigation and independent review links, revision and restricted evidence IDs.>
+Active: <duration> | Charge: issue | Claim released: <UTC>
+Allocated: <amount or run-funded> | Spent: <cumulative> | Remaining: <time or unset>
 ```
 
 ## Human decision on first upstream PR

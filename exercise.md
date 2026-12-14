@@ -38,7 +38,7 @@ The worker searches active and closed issues for `Paper Mill`, manifest export a
 
 `B1` (invented measurements): use base-7 with and without `P1`, interpreter 3.12, one pinned core, memory sink, same 100,000 shuffled rows with integer keys and input-index payloads (seed 17). Time from export entry through the last output byte; exclude input generation. Warm both versions twice, then alternate baseline/candidate order across five pairs. Elapsed milliseconds in pair order: baseline `101, 99, 100, 102, 98`; candidate `81, 80, 79, 82, 78`. Medians are 100 and 80 ms, a 20% reduction for this export. Bytes matched in every pair. No disk-backed timing, peak memory measurement or evidence of a removed user limit.
 
-The operator's `/orchestrate 20m` request authorizes this manual run without a weekly budget. The timer expires during the fifth pair. The worker finishes at minute 21, records the time spent and hands off `B1` to AI review. The orchestrator exits without dispatching a reviewer.
+The operator's `/orchestrate 20m` request authorizes this manual run without a weekly budget. The timer expires during the fifth pair. The worker finishes at minute 21, records the time spent and hands off `B1` to AI review. The Coordinator exits without dispatching a reviewer.
 
 **AI review.** On a later dispatch, reviewer B gets `base-7`, `C1`, `P1`, `S1` through `S3`, the repository snapshot and the `B1` protocol and samples. Before seeing the worker's estimate or conclusions, B records 70/85 and the strongest objection: tied keys could silently change row order. In check `R1`, keys `[2,1,2,1]` and payloads `[a,b,c,d]` yield `[b,d,a,c]` in both versions. Empty input also matches.
 
@@ -54,7 +54,7 @@ B and the worker compare scores and discuss the objection. The worker proposes k
 | Recent activity (10) | 10 | 10: default branch `main` commit `base-7` dated 2026-11-01 12:00 UTC, exactly 30 days earlier |
 | Total | 70/85 expected | 70/85 verified within this fiction |
 
-**Human review.** B records `Recommendation: Approve` because the measured export improved with matching output. Approve, Consider and Reject are advisory. The orchestrator never picks up this stage. Only `<human>` decides. `T1` is the exact proposed PR title and body:
+**Human review.** B records `Recommendation: Approve` because the measured export improved with matching output. The Coordinator posts the [review summary](templates.md#human-review-summary) and stops. Only `<human>` decides. `T1` is the exact proposed PR title and body:
 
 > Reuse manifest ordering during export
 >
@@ -70,6 +70,8 @@ Hold publication. `Q2` contains `P2`, while `H1`, `B1` and `R1` cover `P1`. The 
 
 ## Counterexamples
 
+Reinvestigation check: a human comments, "Compare Pixie's monotone vectors with the 32-bit offsets for memory and lookup latency." While the issue remains in Human review, do nothing. After the human moves it to Investigation, acknowledge both metrics in a new claim and preserve the original baseline and time spent. Reporting only memory leaves the latency question unanswered. The Reviewer must request that test before the Coordinator returns the decision to the human.
+
 Accounting check: a human comments `Budget: 2h` on an issue. Investigation takes 32 active minutes, including a delegated benchmark. The handoff is retried with the same assignment ID. Review adds 15 active minutes. After `Budget: +30m`, the issue shows **2h 30m allocated, 47m spent, 1h 43m remaining**. A later 10-minute PR revision appears under exempt maintenance. The project discovery balance never changes.
 
 | Observation | Decision and actor |
@@ -77,7 +79,8 @@ Accounting check: a human comments `Budget: 2h` on an issue. Investigation takes
 | Another workspace member moves the shared issue to Integration | Publisher withholds the PR. Only the accountable human can authorize the exact package. |
 | Same repo, workload and problem as a Postponed issue, different proposed fix | Worker attaches evidence to the existing issue. No duplicate or automatic restart; only the human resumes. |
 | Target policy requires discussion before a PR | Record that prerequisite as the blocker; Postponed. Only the human handles prior contact and decides when to resume. |
-| Operator requests two hours, no weekly budget, human tree project and concrete leads lack individual budgets | Orchestrator can allocate work to either. An AI-proposed direction without human funding must wait. |
+| Operator requests two hours, no weekly budget, human tree project and concrete leads lack individual budgets | Coordinator can allocate work to either. An AI-proposed direction without human funding must wait. |
+| Worker replaces 16-byte handles with 4-byte offsets in a standard vector. Pixie tree navigation was proposed but never tested. | Coordinator reports **Alternative solution**, no Pixie component used, tree navigation **Unexplored**. The storage saving is for the index alone. It says nothing about total memory or Pixie's performance. |
 | Scheduler requests two hours, weekly budget exhausted, another PR is open | Skip new research. Open-PR follow-up is exempt. |
 | Bubblewrap installed or Docker available | Ask which execution mode to use. A passing probe alone grants no permission to build targets. |
 | Operator confirms responsibility for a dedicated VM and authorizes builds there | Builds may run inside that VM only. No host fallback, publishing permission or access to bot credentials follows. |

@@ -1,4 +1,8 @@
+<img align="right" src="./logo.jpg" alt="Pixie Scout logo" width="200">
+
 # Pixie Scout
+
+[![Linear: Scouting board](https://img.shields.io/badge/Linear-Scouting%20board-5E6AD2?logo=linear&logoColor=white)](https://linear.app/pixie-succinct/view/fb368ad5-ed05-4a14-b992-575b641a9993)
 
 Pixie Scout is a handbook for investigating open-source improvements that start with a plausible use of [Pixie](https://github.com/Malkovsky/pixie). Success means a better target project, even when the best patch doesn't use Pixie.
 

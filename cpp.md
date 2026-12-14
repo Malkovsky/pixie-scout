@@ -1,6 +1,6 @@
 # C++ skill guide
 
-Scout uses [ai_for_cpp](https://github.com/Malkovsky/ai_for_cpp/tree/7f2452e059bd2326f0893b5ee385a192731683c1/skills) as an optional engineering reference. The orchestrator passes the relevant skill names and source to the assigned agent. Only that agent reads the selected `skills/<name>/SKILL.md` files and applicable dependencies. Discovery and scheduling need no benchmark instructions.
+Scout uses [ai_for_cpp](https://github.com/Malkovsky/ai_for_cpp/tree/7f2452e059bd2326f0893b5ee385a192731683c1/skills) as an optional engineering reference. The Coordinator passes the relevant skill names and source to the assigned agent. Only that agent reads the selected `skills/<name>/SKILL.md` files and applicable dependencies. Discovery and scheduling need no benchmark instructions.
 
 ## Read the pinned source
 

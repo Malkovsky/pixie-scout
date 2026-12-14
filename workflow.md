@@ -2,6 +2,30 @@
 
 Track each proposed improvement to a target repository from its first concrete lead to its upstream outcome. Start with a plausible Pixie application. If a simpler non-Pixie fix solves the same problem, pursue it on the same issue. This specification grants no live permissions. For offline onboarding, use a fixture and make no external writes.
 
+## Lifecycle
+
+This diagram shows the usual paths. The [transition table](#issue-transitions) and linked rules govern decisions, including exceptions such as canceled publication approval.
+
+```mermaid
+flowchart TD
+    D[Research direction] -->|Discovery| B[Backlog]
+    B -->|Human or automatic selection| I[Investigation]
+    I -->|Evidence ready| A[AI review]
+    A -->|Missing evidence| I
+    A -->|Confirmed technical rejection| X[Dropped]
+    A -->|Decision needed| H[Human review]
+    H -->|Human requests another test| I
+    H -->|Human authorizes submission| G[Integration]
+    H -->|Defer| P[Postponed]
+    H -->|Decline| X
+    G -->|Revise open PR| G
+    G -->|Merged| R[Released]
+    G -->|Revisit later| P
+    G -->|Rejected| X
+    P -->|Human resumes| I
+    X -->|Explicit human technical recheck| I
+```
+
 ## The public Linear board
 
 Use `pixie-succinct`, a public team in the Linear workspace. Share leads, scores, investigation results, review discussions and decisions with workspace members. Keep credentials, unpublished patches, raw logs and draft PRs off the board. Refer to restricted artifacts by version ID or a link that requires separate authorization. Board access alone grants no permission to publish upstream.
@@ -20,7 +44,7 @@ Keep the following on each issue, in the description if no native field exists:
 | Work | Allocated and spent budget, next action, responsible person, stopping condition or blocker |
 | Outcome | Disposition and reason, artifact IDs, upstream PR and merge evidence when applicable, conditions for revisiting |
 
-Live runs require an operator-approved local runner profile and an orchestrator or explicit manual assignment. Check ownership before claiming; if another owner is active, wait for handback. On human takeover, record the new owner, spent budget, artifact IDs and next action; the agent yields immediately without changing state. Delegation cannot widen permissions. Keep prototypes private; do not run target code without isolation from home, tokens, SSH agents and the publisher.
+Live runs require an operator-approved local runner profile and a Coordinator or explicit manual assignment. Check ownership before claiming; if another owner is active, wait for handback. On human takeover, record the new owner, spent budget, artifact IDs and next action; the agent yields immediately without changing state. Delegation cannot widen permissions. Keep prototypes private; do not run target code without isolation from home, tokens, SSH agents and the publisher.
 
 ## Work authorization
 
@@ -60,7 +84,20 @@ Never automatically pick up **Human review**, regardless of score, recommendatio
 
 At the next pickup, prefer budgeted work over unbudgeted work, even a funded AI epic over an unfunded human direction. Otherwise prefer human directions. An AI-proposed epic waits for explicit human time allocation. Record the scope actually searched and report the result when a bounded search ends, even if it found nothing. An incidental concrete lead can enter Backlog immediately. It inherits neither its project's budget nor its priority.
 
-Prioritize a human-selected issue. Otherwise prefer relevant maintainer feedback over no feedback. Within the run's authority, the orchestrator allocates bounded work using expected fitness, then verified evidence as it becomes available. A missing individual budget differs from an exhausted one. Do not renew an exhausted allocation yourself. Request an extension only when you can name the unanswered question, cost of the next test and decision it would inform. Continue with other eligible work if time permits.
+Prioritize a human-selected issue. Otherwise prefer relevant maintainer feedback over no feedback. Within the run's authority, the Coordinator allocates bounded work using expected fitness, then verified evidence as it becomes available. A missing individual budget differs from an exhausted one. Do not renew an exhausted allocation yourself. Request an extension only when you can name the unanswered question, cost of the next test and decision it would inform. Continue with other eligible work if time permits.
+
+## State objectives
+
+| State | Owner and objective |
+|---|---|
+| Backlog | Coordinator selects a concrete problem and a useful first test. |
+| Investigation | Investigator answers the assigned question with reproducible evidence or records the blocker. |
+| AI review | Independent Reviewer tests objections and assesses the evidence. Coordinator records the outcome. |
+| Human review | Human decides what to do. Agents do not pick up the issue. |
+| Integration | Publisher submits the approved package. Integration owner follows the PR to a decision. |
+| Postponed | Wait for explicit human resumption. |
+| Dropped | Preserve the decision. No automatic pickup. |
+| Released | Preserve the merge evidence. No further work. |
 
 ## Issue transitions
 
@@ -76,8 +113,8 @@ Use the state names below. Log the actor, evidence, next action and owner at eac
 | Investigation -> AI review | Worker | Hand off the exact candidate and evidence, or pinned evidence of a fundamental incompatibility, for independent assessment. | Digest |
 | AI review -> Dropped | Independent reviewer confirming a worker's proposed technical rejection | Apply the technical rejection rule below. Record the evidence, objection, response and revisit condition. | Digest |
 | AI review -> Investigation | Reviewer | Identify missing or invalid evidence and the bounded test needed. Review the revised evidence afresh. | Digest |
-| AI review -> Human review | Reviewer after objection discussion | Attach the review record and recommendation. Hand the decision to the accountable human even if disagreement remains. | Digest with decision needed and open follow-up load |
-| Human review -> Investigation | Human | Return missing or invalid evidence for a bounded test and fresh review. | Digest |
+| AI review -> Human review | Coordinator after objection discussion | Post the [human review summary](templates.md#human-review-summary). Preserve the reviewer's score, verdict and any disagreement. | Digest with decision needed and open follow-up load |
+| Human review -> Investigation | Human | Follow the [human-requested reinvestigation](#human-requested-reinvestigation) procedure. | Digest |
 | Human review -> Integration | **Human only** | Record the decision on the exact package under [publishing.md](publishing.md). Only this move authorizes opening the first upstream PR. The designated publisher checks the gate before opening. | Digest with decision and open follow-up load |
 | Integration -> Human review or Investigation (before opening) | Owner or publisher detecting a changed package | Stop publication if the patch, benchmark evidence or PR text changes. Return to Investigation if evidence or review no longer covers the change, otherwise to Human review for a fresh decision. Metadata-only edits do not cancel approval. | Digest requesting decision |
 | Investigation, AI review, Human review or Integration -> Postponed | Owner identifying an external blocker; human decides a requested Pixie feature | Record blocker, resolution condition and next human action. Required prior upstream discussion belongs to the human; the agent makes no advance contact. For a requested feature, record the corresponding Pixie issue if the human chooses postponement. | Digest; targeted request if a maintainer awaits a decision |
@@ -86,6 +123,28 @@ Use the state names below. Log the actor, evidence, next action and owner at eac
 | Integration -> Integration (open PR) | Assigned integration owner | Record feedback, integration-only changes and retest results on the existing PR. If a revision invalidates the benefit, pause before pushing and seek a decision. Approval or a release tag alone leaves the issue here. | Digest; targeted request for a pending human decision |
 | Human review or Integration -> Dropped | Human deciding not to proceed, or integration owner recording explicit maintainer rejection | Record decision or rejection and whether there is reason to revisit. For a requested Pixie feature only the human chooses Postponed or Dropped as won't fix. | Digest; request the human choice when pending |
 | Integration -> Released | Integration owner | Verify upstream merged the PR. Record PR and merge permalink and close follow-up. | Digest |
+
+## Investigation entry
+
+Before claiming, read the latest transition into Investigation, the related comments and the previous handoff. Carry the entry reason forward when resuming an interrupted assignment. If it is unclear why the issue returned, ask for clarification before running experiments.
+
+| Previous state | Question to resolve |
+|---|---|
+| Backlog | Does the proposed change improve the target workload? |
+| AI review | What missing test or evidence did the Reviewer identify? |
+| Human review | What additional question did the human ask? |
+| Postponed | What blocker was resolved and which evidence is still valid? |
+| Dropped | Which assumption did the operator explicitly authorize rechecking? |
+| Integration | What invalidated the approved package and what needs retesting? |
+
+## Human-requested reinvestigation
+
+**Trigger:** The human leaves an ordinary comment describing the question, then moves the issue from Human review to Investigation. The comment sets scope. The human move authorizes the return. A comment alone leaves the issue in Human review. Neither action authorizes publication or resets time limits.
+
+1. **Coordinator:** Verify the human transition and identify the associated request from this review cycle. If authorship, request or scope is unclear, hold work and ask for clarification. Link the request and previous review in the assignment. Prioritize it over ordinary autonomous investigations at the next eligible pickup, subject to ownership, budget and execution permissions.
+2. **Investigator:** Acknowledge the question in the signed claim. Keep the same issue, previous conclusions, artifacts and cumulative time. Use a new assignment ID. Reuse valid evidence and rerun only what the requested comparison requires. If blocked, record the missing test, required resources and next owner, release the claim and stay in Investigation.
+3. **Independent Reviewer:** Once evidence is ready, use a fresh AI review. Assess the neutral question and evidence blind first. After recording the blind assessment, check the answer against the original comment. Return unanswered material questions to Investigation with the missing test. A measured negative can answer the question.
+4. **Coordinator:** Include [Response to human feedback](templates.md#human-review-summary) in the signed summary. Return the decision to Human review under the normal transition rules. Keep the request attached across any additional review rounds.
 
 ## Independent review
 
