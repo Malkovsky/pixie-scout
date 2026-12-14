@@ -6,7 +6,9 @@
 
 Pixie Scout is a handbook for investigating open-source improvements that start with a plausible use of [Pixie](https://github.com/Malkovsky/pixie). Success means a better target project, even when the best patch doesn't use Pixie.
 
-## Try it offline
+<br clear="right" />
+
+## Try it out
 
 Open the repository root in Claude Code, Codex, OpenCode, Pi, Kilo or another agent that can read local Markdown. This exercise needs no Scout installation, Linear account or GitHub credentials. Start a fresh session with this prompt:
 
