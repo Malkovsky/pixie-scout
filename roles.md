@@ -22,6 +22,7 @@ human takeover. Delegates work under the same claim, scope, budget and permissio
 Live only: share results and review discussion on the workspace-visible pixie-succinct board.
 Keep unpublished artifacts private. Require approved execution and verified or operator-attested isolation from home, tokens,
 SSH agents and publisher. Otherwise do non-executing work and flag unverified results.
+Sign every Linear comment and reply per templates.md, including Model and Assignment.
 End with private evidence refs, budget spent, next action, responsible owner and handback.
 ```
 

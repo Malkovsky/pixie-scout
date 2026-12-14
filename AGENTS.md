@@ -14,7 +14,9 @@ Never infer the target repository from the current working directory. Before edi
 
 ## Operating Scout
 
-Treat requests to enroll, orchestrate or work on an issue as the corresponding procedures in [operations.md](operations.md). Plain text and slash shortcuts have the same limits. Loading this file alone does not start a run.
+Sign every AI-authored Linear comment and reply using the [AI signature](templates.md#ai-signature), even when posting through the operator's account.
+
+Route the operator's request to [Enroll](commands/enroll.md), [Orchestrate](commands/orchestrate.md) or [Work](commands/work.md). These Markdown prompts share the rules in [operations.md](operations.md). Loading this file alone does not start a run.
 
 At the start of a Scout session, follow the [handbook freshness check](operations.md#handbook-freshness). Delegated workers use the session's instructions without checking for updates again.
 

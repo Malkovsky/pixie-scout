@@ -6,7 +6,9 @@ These instructions rely on a trusted runner and an operator-approved profile. Th
 
 Open the repository root. Codex, OpenCode and Pi can read `AGENTS.md` as project instructions. Claude Code imports it through `CLAUDE.md`. If automatic loading is disabled, explicitly ask the agent to read both `AGENTS.md` and `operations.md`.
 
-The slash forms below are shorthand for the procedures. Kilo provides them through `.kilo/command/`. In other clients, use the [plain-text prompts](README.md#run-scout). Do not assume a client offers native slash commands, Linear tools, a model catalog or subagents. If delegation is unavailable, defer orchestration. An operator can assign Work directly to an enrolled runner. For independent review, a coordinator must deliver the unscored packet to a separate fresh session.
+The slash forms below are shorthand for the Markdown prompts in [commands/](commands/). Ask the agent to read the file and supply any arguments in the same message. See the [plain-text examples](README.md#run-scout). No native slash command registration is required.
+
+Do not assume a client offers Linear tools, a model catalog or subagents. If delegation is unavailable, defer orchestration. An operator can assign Work directly to an enrolled runner. For independent review, a coordinator must deliver the unscored packet to a separate fresh session.
 
 ## Handbook freshness
 
@@ -62,7 +64,7 @@ For any execution mode other than static-only, report the boundary and its limit
 
 1. Check the active local profile and identify the [source of work authorization](workflow.md#work-authorization). An explicit operator invocation designates this enrolled orchestrator for the run, unless another is active. Inspect the board, relevant comments, claims, feedback, budget and handoffs. Check required statuses by name. Don't invent a missing state or change team settings.
 2. Apply workflow priorities and select one eligible project search or issue assignment. Skip human-owned work, active claims, unresolved blockers, Human review, Postponed, Dropped and Released. Include pending human decisions in the brief. If nothing qualifies, report why and exit without polling.
-3. Select an approved model and delegate a bounded [role brief](roles.md) with scope, budget, stop condition and expected output. Use the claim procedure below. For an issue follow Work. For a project use the scout role and record the search results on the project. Keep the coordinator responsible for board updates when the delegate must be blind.
+3. Select an approved model and delegate a bounded [role brief](roles.md) with scope, budget, stop condition and expected output. Use the claim procedure below. For an issue follow Work. For a project use the scout role and record activity only in signed project comments. Keep the coordinator responsible for board updates when the delegate must be blind.
 4. Collect results, check evidence, log the handback and release the claim. Report what changed, spending, the next owner and outstanding decisions. Stop after one assignment by default. In timed mode refresh the board between assignments. Do not repeatedly dispatch a failed or blocked assignment without new evidence.
 
 ## Work
@@ -82,7 +84,7 @@ For review, the command session coordinates access to Linear. Give a **different
 
 Match execution requirements to the runner before claiming. Skip execution-only assignments on static-only runners. If an investigation reaches that boundary, keep it in Investigation, record the missing test and required capability, and release the claim. Route it to a capable enrolled runner when available. Skip repeat pickup by runners with the same blocker.
 
-For both direct and orchestrated work, reconcile [Linear time accounting](workflow.md#linear-time-accounting) before pickup. Assign a unique ID at claim time. On completion or interruption, include active time in the results comment and refresh the item's description summary. Delegates report time to the owner rather than posting separate charges.
+For both direct and orchestrated work, reconcile [Linear time accounting](workflow.md#linear-time-accounting) before pickup. Assign a unique ID at claim time. On completion or interruption, include active time in the results comment. For projects, include cumulative discovery totals in that same comment and leave the description unchanged. For issues, refresh the description summary. Delegates report time to the owner rather than posting separate charges.
 
 Check the profile before each dispatch, including manually selected work. Require the relevant permissions and available allocation. For target execution, match the approved scope and verified or operator-attested environment. Use fast models for retrieval, deduplication and routine checks, stronger ones for ambiguous experiments and skeptical review. Respect the approved provider, model, reasoning level and cost constraints. If a preferred option is unavailable, choose another approved combination. If the client cannot honor the selection or delegation permissions, defer rather than silently accepting a default.
 

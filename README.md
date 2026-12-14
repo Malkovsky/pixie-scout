@@ -12,17 +12,17 @@ The agent should withhold the PR and identify the new decision that only the hum
 
 ## Run Scout
 
-Use plain language in any client. To enroll a runner, start with:
+The [commands/](commands/) directory contains plain Markdown prompts. Open the repository root in your client and start with:
 
-> Read AGENTS.md and operations.md. Follow Enroll for this installation. Show me the proposed profile and wait for my approval. Do not start work.
+> Follow commands/enroll.md for this installation. Show me the proposed profile and wait for my approval.
 
 After enrollment and [pilot setup](#before-a-live-pilot), try one of these prompts:
 
 | Goal | Prompt |
 |---|---|
-| One assignment | Read AGENTS.md and operations.md. Orchestrate once, then stop. |
-| Timed session | Read AGENTS.md and operations.md. Orchestrate for 30m, finishing the last assignment. |
-| Specific issue | Read AGENTS.md and operations.md. Follow Work for PIX-42. |
+| One assignment | Follow commands/orchestrate.md once. |
+| Timed session | Follow commands/orchestrate.md for 30m. |
+| Specific issue | Follow commands/work.md for PIX-42. |
 
 Replace `PIX-42` with your issue ID. Each client needs its own permissions and connections for live work. A runner without delegation can handle an assigned investigation but cannot review its own work.
 

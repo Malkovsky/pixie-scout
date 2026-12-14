@@ -2,6 +2,17 @@
 
 Projects, issues and comments in the public `pixie-succinct` team are workspace-visible. Share results and discussion there. Use IDs or access-controlled references for restricted artifacts. Keep blind review packets, private messages and credentials off the board. For a rehearsal, fill in templates locally. Replace angle brackets and use `unknown` where evidence is missing. [Workflow](workflow.md) defines transitions, [fitness](fitness.md) defines points, and [publishing](publishing.md) defines permissions. A completed form grants none.
 
+## AI signature
+
+Start every AI-authored Linear comment and reply with this header, including claims, handoffs and short acknowledgments. Use it for AI-created issue and project descriptions, documents and updates too. When editing human text, sign only the AI contribution.
+
+```text
+[AI | <role> | <runner ID>]
+Model: <model ID or unknown> | Assignment: <assignment ID>
+```
+
+Both fields are mandatory. Use `Model: unknown` only when the runner cannot identify the authoring model. Never guess from the approved pool. Use the same assignment ID from claim through handoff. For coordination outside a claim, use a unique run-scoped ID such as `run-123/coordination`. Human comments need no signature.
+
 ## Project: bounded search direction
 
 ```text
@@ -10,9 +21,18 @@ Proposed by: <human/AI, name> | Owner: <owner> | Team: pixie-succinct
 Question: <what would count as a concrete application?>
 Search brief: <sources/repos, queries, inclusions, exclusions>
 Stop after: <coverage or time boundary>; deliver <issue links or empty report>
-Discovery: <allocated / run-funded / pending human allocation> | Spent: <time> | Remaining: <time or unset>
-Next: <actor, action, when>; AI proposals wait for human allocation.
-Completion: <scope actually searched, misses/limits, evidence, linked leads or none>
+```
+
+Keep the project description unchanged during discovery. Use a signed project comment for the claim and this signed handoff for results:
+
+```text
+[AI | Scout | <runner ID>]
+Model: <model ID or unknown> | Assignment: <assignment ID>
+
+Discovery: <completed or interrupted> | Coverage: <what was searched and limits>
+Findings: <evidence, linked leads or none> | Next: <owner and action>
+Active: <this assignment> | Charge: project | Claim released: <UTC timestamp>
+Allocated: <amount or run-funded> | Spent: <cumulative discovery time> | Remaining: <time or unset>
 ```
 
 ## Issue: one application
@@ -44,18 +64,21 @@ Follow [operations.md](operations.md) for orchestrator and enrollment rules. Kee
 
 ```text
 Issue/project: <ref> | Active owner: <one owner> | Claim: <active / released>
-Assignment ID: <unique across runs> | Assignment allowance: <time or scope boundary>
+Assignment allowance: <time or scope boundary>
 Scout revision: <commit, local edits if any> | Authority: <manual request / weekly budget / open PR>
 Runner: <id> | Session: <id> | Role: <role>
-Model: <id> | Provider: <id> | Variant: <reasoning variant or default>
+Provider: <id or unknown> | Variant: <reasoning variant or unknown>
 Start: <timestamp> | Last progress: <timestamp and concrete result>
 Handback: <pending or time, outcome, remaining work, next owner/action>
 ```
 
-Use the [accounting rules](workflow.md#linear-time-accounting). Include the following in the usual results comment, never in an extra time-only comment. The duration is for this assignment alone. The description shows cumulative totals.
+Use the [accounting rules](workflow.md#linear-time-accounting). Include time in the usual results comment, never in an extra time-only comment. For issues, also update cumulative totals in the issue description.
 
 ```text
-Investigation completed | Assignment: run-123/task-2 | Runner: desktop
+[AI | Investigator | desktop]
+Model: unknown | Assignment: run-123/task-2
+
+Investigation completed
 Prototype passes the baseline tests. Next: independent review.
 Active: 32m | Charge: issue | Claim released: 14:32 UTC
 Allocated: 2h | Spent: 32m | Remaining: 1h 28m
