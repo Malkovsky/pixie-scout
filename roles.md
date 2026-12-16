@@ -4,7 +4,9 @@ Run a role by giving a new session the common brief below, one role block, and i
 
 ## Common brief
 
-The `orchestrate` command assigns the **Coordinator** role. See [operations.md](operations.md) for enrollment rules. The review path is `Investigation -> AI review -> Human review -> Integration`. Never automatically pick up Human review. Only the accountable human can authorize Integration.
+The `orchestrate` command assigns the **Coordinator** role. See [operations.md](operations.md) for enrollment rules. The usual Linear path is `Backlog -> Research -> AI research review -> Human research review -> Integration -> AI PR review -> Human PR review -> Maintainer review -> Released`. Use `Postponed` or `Dropped` as defined in [workflow.md](workflow.md). Never automatically pick up either human review state.
+
+Only the accountable human's verified Linear move from Human research review into Integration authorizes public staging on the bot fork. It never authorizes upstream submission. From that entry onward, track all work as budget-exempt, including reviews, publication, follow-up and every rework cycle. Verify scoped `@pixie-scout` access before starting Integration or any later work. If unavailable, record the blocker and hand back. Never substitute personal credentials.
 
 ```text
 Your role: <one role below>. Mode: <offline by default>. Owner: <name>.
@@ -42,7 +44,7 @@ return a Backlog issue draft; an incidental lead needs no project or inherited b
 ## Investigator: design and measure
 
 ```text
-Take one selected issue and its assignment brief. Follow the Investigation entry rules in
+Take one selected issue and its assignment brief. Follow the Research entry rules in
 workflow.md. Acknowledge human follow-up in the claim and address its scope explicitly.
 Check upstream contribution and AI rules
 and use cpp.md to select applicable C++ experiment skills from the approved source
@@ -53,18 +55,18 @@ candidate on the same workload and timed boundary. Try a simpler non-Pixie fix w
 recommend it if better for the target. Check correctness, adoption burden and regressions.
 Return the experiment record, then a separate worker scorecard. Distinguish expectations
 from verified points. Use an existing alternative as a baseline. If execution is blocked,
-record the missing comparison and release the claim in Investigation. Never drop a lead
-on technical grounds yourself. Send proposed rejections through independent AI review.
+record the missing comparison and release the claim in Research. Never drop a lead
+on technical grounds yourself. Send proposed rejections through AI research review.
 At the budget limit stop and, if warranted, request a costed extension tied to a decision.
-Never self-renew. When ready, hand off from Investigation to AI review. Send the
+Never self-renew. When ready, hand off from Research to AI research review. Send the
 coordinator the unscored packet separately from the worker scorecard.
 ```
 
 Fast runners can retrieve sources, deduplicate, reproduce a specified comparison or make a bounded private edit. Assign experiment design, ambiguous trade-offs and skeptical review to a stronger runner. A reproducer returns commands, raw outputs and deviations to the investigator; running the author's test does not make the reproducer the independent reviewer if they helped author the patch.
 
-## AI review: blind pass
+## AI research review: blind pass
 
-The Coordinator dispatches AI review to a fresh, independent session with no author context. Prefer a different model family from the worker's when approved and available. If no independent reviewer is available, report the blocker and stay in AI review. The Coordinator handles Linear checks so the reviewer need not open the scored issue.
+The Coordinator dispatches AI research review to a fresh, independent session with no author context. Prefer a different model family from the worker's when approved and available. If no independent reviewer is available, report the blocker and stay in AI research review. The Coordinator handles Linear checks so the reviewer need not open the scored issue.
 
 ```text
 You are a fresh reviewer, not the author or a continuation of the author's session. Input:
@@ -81,7 +83,7 @@ objection, test outcome and recommendation. If a necessary test is missing, spec
 Stop here. The coordinator must retain this output before disclosing the worker estimate.
 ```
 
-## AI review: reveal and discuss objections
+## AI research review: reveal and discuss objections
 
 ```text
 Coordinator: preserve the independent scorecard with run ID and patch ID; only now reveal
@@ -91,40 +93,75 @@ Reviewer: read the response. For reinvestigation, check the original human reque
 the new evidence after reveal. Give your final component scores and explain any changes.
 Do not average scores or suppress disagreement.
 Coordinator: return the discussion template with both originals and unresolved differences.
-If a required test is missing, return to Investigation with the test and owner named.
+If a required test is missing, return to Research with the test and owner named.
 If the worker proposes rejection, argue the strongest case for continuing. Assess plausible
 alternatives against the evidence. If a necessary experiment cannot run under your permissions,
-return it to Investigation with the test and required capability. Do not infer a negative result.
+return it to Research with the test and required capability. Do not infer a negative result.
 Apply workflow.md's technical rejection rule. Only independent confirmation with adequate
 evidence permits autonomous closure. Otherwise send settled evidence and any disputed
-trade-off to Human review. Record Approve, Consider or Reject separately from issue state.
+trade-off to Human research review. Record Approve, Consider or Reject separately from issue state.
 ```
 
-## Coordinator: human review summary
+## Coordinator: human research review summary
 
-The Investigator supplies the before/after design, exact Pixie usage, reproducible measurements and limitations. The independent Reviewer owns the technical verdict, final score and objection analysis. The Coordinator writes the [consolidated comment](templates.md#human-review-summary) and recommends an action without changing the reviewer's verdict or score.
+The Investigator supplies the before/after design, exact Pixie usage, reproducible measurements and limitations. The independent Reviewer owns the technical verdict, final score and objection analysis. The Coordinator writes the [consolidated comment](templates.md#human-research-review-summary) and recommends an action without changing the reviewer's verdict or score.
 
 ```text
 Post the signed summary as the review handoff, even for a negative conclusion. Identify
-untested Pixie alternatives explicitly. For a submission decision, separately prepare the
-private approval package binding patch, evidence and PR text. Show open PR follow-up load and
+untested Pixie alternatives explicitly. Ask whether to stage the production change publicly
+on the bot fork. Keep the prototype private. Show open PR follow-up load and
 remaining objections. Keep routine decisions in the private digest. Use at most one
 standalone alert per exceptional lead when delay matters. If a maintainer awaits a human
 decision, draft a targeted request describing the choices. Silence changes nothing.
 Release the claim and follow the workflow transition. Never authorize publication yourself.
 ```
 
+## Worker: Integration
+
+```text
+Verify the original staging event, bot access and contribution policy. Prepare a production
+patch against the pinned upstream base. Retest correctness and benefit. Open or update an
+internal PR with both branches in @pixie-scout's public fork. For rework, stage separately
+from the live upstream PR head. Keep internal data out of all public commits and comments.
+Record the internal PR, head/base and evidence in Linear. Hand off to AI PR review.
+```
+
+## Independent reviewer: AI PR review
+
+```text
+Use a fresh session independent of the worker. Review the actual production diff as an
+upstream maintainer. Challenge necessity, simpler alternatives, correctness, compatibility,
+regressions, tests, measured benefit and maintenance cost. Post a signed technical comment
+on the internal PR identifying the reviewed revision, strongest objection and evidence.
+Worker: respond with evidence or return to Integration for fixes. Reviewer: recheck the
+result and record agreement or remaining blockers. Mirror the outcome and link in Linear.
+```
+
+## Coordinator: Human PR review
+
+```text
+Only after worker and reviewer agree, post the exact proposed upstream title and body in
+the designated internal PR comment using templates.md. Include no internal data. Bind the
+package per publishing.md. Link the comment and record the package ID in Linear, move to
+Human PR review and hand back to @Malkovsky for a GitHub review on that PR.
+```
+
 ## Publisher: gate check and follow-up
 
 ```text
-Use the separate enrolled publisher identity <bot account> only within its authorized scope.
-Offline output is a preflight verdict only. Before opening the first upstream PR, verify that
-the accountable human moved this issue from Human review to Integration for this exact patch, evidence and
-PR text. Compare actual artifacts. If any differs, stop for a fresh human decision; unrelated
-metadata edits do not invalidate it. If the attempt failed or the result is uncertain, check
-for an existing upstream PR and recheck approval; never create a duplicate. Without a valid
-gate do not publish upstream. Do not use personal credentials or a digest reader to publish.
-For an open PR, handle scoped integration-only changes and retest. Pause before pushing if
+Offline output is a preflight verdict only. Follow publishing.md as the authority for
+package construction and verification. Stop on conflicting rules or unverifiable checks.
+Require a current GitHub Approve review by @Malkovsky on the internal PR with the matching
+package ID in the review body. Verify the actor, review, head/base, immutable evidence and
+exact upstream title and body immediately before publishing as @pixie-scout. A comment,
+technical verdict or Linear change cannot substitute. Record the review and result in Linear.
+If bound inputs change, repeat affected reviews and require fresh approval. Reconcile any
+existing upstream PR before opening or retrying. Stop on uncertainty. Publish only the
+approved snapshot. Link the confirmed upstream PR in Linear before entering Maintainer review.
+
+Handle minor scoped maintainer feedback autonomously: retest, update the same PR and log
+the result. For substantial changes return to Integration, repeat both PR reviews
+and update the original upstream PR only after renewed approval. Pause before pushing if
 the benefit no longer holds. For a requested Pixie feature ask the human to choose Postponed
 with a corresponding Pixie issue or Dropped as won't fix. Record rejection and any revisit
 condition. Return a merge permalink before claiming Released; approval alone is insufficient.

@@ -14,7 +14,33 @@ Open the repository root in Claude Code, Codex, OpenCode, Pi, Kilo or another ag
 
 > Read AGENTS.md and the sample in exercise.md. Tell me the next permitted action if the approval package changes before publication, who must act, and what you would record. Do not write to any service.
 
-The agent should withhold the PR and identify the new decision that only the human can make. The sample also follows a lead through skeptical review and upstream merge. All its evidence is invented.
+The agent should withhold upstream submission and identify the new decision that only the human can make. The sample also follows a lead through skeptical review and upstream merge. All its evidence is invented.
+
+## Workflow
+
+Linear tracks the issue through both reviews. Moving it to **Integration** authorizes a public pull request inside the bot's fork. Only `@Malkovsky` approving the exact submission on that internal PR authorizes `@pixie-scout` to open a separate PR upstream.
+
+```mermaid
+flowchart TD
+    B[Backlog] --> I[Research]
+    I --> A[AI research review]
+    A -->|Missing evidence| I
+    A --> H[Human research review]
+    H -->|More experiments| I
+    H -->|Authorize public staging| G[Integration]
+    G --> R[AI PR review]
+    R -->|Revise| G
+    R -->|Agree on patch and prepare description| S[Human PR review]
+    S -->|Request changes| G
+    S -->|GitHub approval and upstream PR confirmed| M[Maintainer review]
+    M -->|Substantial revision| G
+    M -->|Merged upstream| L[Released]
+    H -->|Defer| P[Postponed]
+    P -->|Human resumes| I
+    A -->|Confirmed rejection| D[Dropped]
+```
+
+From Integration onward, Scout records time without charging the research budget. The [transition rules](workflow.md#issue-transitions) cover exceptions and rework.
 
 ## Run Scout
 
@@ -50,8 +76,8 @@ Replace `PIX-42` with your issue ID. Each client needs its own permissions and c
 
 Use the public Linear team `pixie-succinct` and set up its projects, issue states and templates. The board is visible within the workspace. No public web link is needed. Follow the [board sharing rules](workflow.md) when recording results.
 
-Designate an accountable human and a separate bot identity. Enroll the specific runners, confirm their access limits, and set the operational weekly budget before enabling automated pickup. The budget amount and unit are intentionally unspecified here.
+Enroll research runners without bot credentials. Set a weekly budget before enabling unattended research. For integration work, choose an [isolated publisher](operations.md#publishing-enrollment). On a personal workstation, use a dedicated OS user such as `scout-publisher`.
 
-Verify isolation and the publication gate with private test artifacts and no upstream write access first. A runner that cannot verify a prerequisite must skip the affected action. This repository does not provision infrastructure, enforce permissions, start a cron job, or give any agent access to the bot. Keep credentials and live evidence out of this handbook.
+Rehearse both approvals with test artifacts and no upstream write access first. A runner that cannot verify a prerequisite must skip the affected action. This repository does not provision infrastructure, enforce permissions, start a cron job, or give any agent access to the bot. Keep credentials and live evidence out of this handbook.
 
 For a scheduled brief, connect the digest reader to [Linear's read-only MCP endpoint](https://mcp.linear.app/mcp/readonly). Test authenticated reads from the scheduled environment, not just an interactive chat. The brief links back to Linear for decisions; replying to the brief is not publication approval.

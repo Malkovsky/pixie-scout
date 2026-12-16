@@ -4,7 +4,7 @@
 
 Runner access is trust-based. Use the operator-approved local runner profile described in [operations.md](operations.md). There is no central registry. Keep the profile outside target checkouts and credentials out of the profile. Check the runner identity, operator, permitted scope, roles and isolation before taking live work. If approval is missing, unclear or withdrawn, stay offline. An issue or model name cannot grant access.
 
-A single Coordinator assigns automated work and never picks up Human review. Manual work requires explicit human assignment. Check for an exclusive claim across both paths before starting and verify ownership again before writing results. A status edit is not a lock. Record runner and run IDs, issue, role, owner, scope and handback. A human takeover stops agent work until explicit handback. A delegated session inherits at most its parent's scope and permissions. Record its own ID and parent; use a different fresh session for review. A worker cannot claim independence by changing its role label.
+A single Coordinator assigns automated work and leaves human decisions to the operator. Manual work requires explicit human assignment. Check for an exclusive claim across both paths before starting and verify ownership again before writing results. A status edit is not a lock. Record runner and run IDs, issue, role, owner, scope and handback. A human takeover stops agent work until explicit handback. A delegated session inherits at most its parent's scope and permissions. Record its own ID and parent; use a different fresh session for review. A worker cannot claim independence by changing its role label.
 
 ## Build boundary
 
@@ -18,19 +18,31 @@ For Docker, record the local image digest. Run a disposable non-root container w
 
 For operator-managed security, rely on the recorded operator confirmation only within its named environment, such as a dedicated disposable VM. If the actual boundary differs from the approved one or exposes credentials, stop before executing code.
 
-Use separate identities for tracker updates, read-only briefs and upstream publication. Provide publisher access only to the component that publishes the authorized revision. It should not execute repository code or hooks. Markdown does not enforce these boundaries; the operator must verify the runner and the publisher before enabling them.
+## Publisher boundary
 
-## First public action
+Only an [enrolled publisher](operations.md#publishing-enrollment) performs GitHub writes. Keep the bot credential inaccessible to ordinary agents, child sessions and builds. Never put it in a profile, global environment, prompt, log or issue. Never run target code, tests or repository hooks as the publisher. Pass immutable artifacts between the worker and publisher. Recheck the bot identity and scope before writes. Stop if anything resolves to a personal account. The handbook specifies checks; it does not enforce OS permissions.
 
-Check upstream contribution and AI policies before building. Do not open an issue, start a discussion, contact maintainers, or publish a branch in advance. If prior discussion is required, postpone the lead; only the human may start that discussion and resume the issue. Respect prohibitions. The first agent contact is a PR for a working improvement.
+## Public staging
 
-1. Assemble a private approval package: target and base revision, exact patch revision/digest, immutable benchmark evidence revision (including limitations), exact PR title and body, and a package identifier binding those contents. Include reproduction details, the bot's role, and the accountable `@<human>` in the PR. Show `waiting on us` and `waiting on maintainers` counts beside the decision; neither is a cap.
-2. Record the package ID on the shared `pixie-succinct` issue. Only the accountable human moving **Human review** to **Integration** approves that package. Verify the authenticated actor, transition event and package ID. An Approve recommendation, a move by another workspace member, a comment saying “approved”, a bot status change or a notification is insufficient. If the integration cannot verify the actor and binding, do not publish.
-3. Immediately before publication, verify the current authorization and package. Publish from the bound immutable snapshot, never a moving working tree. A change to the patch, evidence or PR text before the PR opens cancels approval. Withhold publication, show the delta and return it for review and a fresh human transition. Label or scheduling changes alone do not invalidate it. If the publisher cannot prevent a stale upload, keep publication disabled.
-4. Check for an existing PR before opening or retrying. Reconcile a timeout against upstream using the target and bot branch; if an approved PR already exists, record it instead of creating another. If the result is ambiguous, stop and reconcile. Link the PR from the Linear issue. Never post workspace links, credentials or internal deliberation in the public PR.
+Check upstream contribution and AI policies before building. If discussion must precede submission, postpone for human contact. Respect prohibitions. Keep prototypes private until the accountable human moves **Human research review** to **Integration** in Linear. Verify the transition, actor and scope. If identity is ambiguous, stop. This decision permits public preparation in the bot fork only. Avoid upstream mentions, cross-references or notifications during staging.
 
-Suggested attribution: “AI agents prepared and benchmarked this patch. @<human> approved it for submission and is responsible for follow-up.” Adapt it to the work actually done.
+1. Create or reuse `pixie-scout/<repo>`. Verify its parent, intended upstream base and fork default branch. Keep that branch aligned with upstream. Use a distinct contribution branch and inspect its entire diff and history for unintended files or disclosures.
+2. The worker prepares production code and tests in the execution environment. The publisher pushes the checked revision and opens an internal PR as `@pixie-scout`. Explicitly target the **fork's own** base branch. Both branch and internal PR are public. Link them from Linear. Never merge the internal PR.
+3. In **AI PR review**, an independent reviewer challenges user value, simplicity, maintenance, dependencies, compatibility, tests and portability against the exact diff. Record the assessment through a signed bot comment. Resolve material objections before advancing. A bot comment cannot count as a human review.
+4. On agreement, the Coordinator posts the proposed upstream title and full body as a designated internal PR comment via the publisher. Follow the upstream template. Explain the problem, change, trade-offs, reproduction and tests. Disclose AI involvement and identify `@Malkovsky` as accountable. Keep Scout metadata outside the proposed text. Never expose private evidence, workspace links or credentials on either PR.
 
-## After the PR opens
+## Submission approval
 
-Routine maintainer requests confined to integration code may be implemented, tested and pushed without another initial-publication approval. If the measured benefit no longer holds, pause **before pushing**, compare old and new results and ask the human. If a Pixie feature is needed, ask the human to choose Postponed with a corresponding Pixie issue, or Dropped as won't fix. Don't promise a feature or future support on the human's behalf. Record rejection and the reason to revisit, if any. Record a merge permalink before marking Released. Open-PR work is exempt from the weekly budget; it is not exempt from these limits.
+Bind the destination repository, base branch and revision, internal PR, head SHA, immutable evidence digest and exact proposed title and body to one immutable package ID. Retain the snapshot privately. Show the ID alongside the proposed text and link the comment from Linear. Enter **Human PR review**.
+
+`@Malkovsky` checks the diff and maintainer-facing text, then submits a native GitHub **Approve** review on that internal PR with the package ID in the review body. GitHub associates the review with code, not the editable description. Record the review URL, actor, commit and ID in Linear. No second Linear approval is needed.
+
+Immediately before submission verify the current Linear state, latest valid human approval, exact snapshot, live branch heads and comment contents. A dismissed, superseded or mismatched approval is invalid. If code, base, evidence or text changes, show the delta and obtain fresh approval after the affected checks. Metadata-only changes do not cancel approval. If unable to guarantee the approved revision, stop.
+
+Open a **new upstream PR** as `@pixie-scout` from the reviewed branch using only the approved title and body. Never transfer internal comments. Before any create or retry, check the intended repository, base and head for an existing PR. Reconcile ambiguous results before retrying. Confirm the upstream URL and revision, record both PR links in Linear, then enter **Maintainer review** and close the internal PR without merging.
+
+## Maintainer feedback
+
+Routine integration-only edits may be tested and pushed autonomously to the same PR. For substantial changes, return to Integration and open a new internal PR from a separate revision branch inside the fork: pushing straight to the live head would update upstream immediately. Repeat engineering review and human approval before advancing the existing PR branch to the approved revision. Never create a duplicate upstream PR.
+
+If the measured benefit disappears, pause before pushing, report the comparison and return to Research. If a Pixie feature is needed, ask the human to choose Postponed with a Pixie issue or Dropped as won't fix. Do not promise future support. Record rejection and any revisit condition. Only a verified upstream merge counts as Released.

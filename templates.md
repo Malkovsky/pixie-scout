@@ -1,4 +1,4 @@
-# Linear templates for pixie-succinct
+# Linear and GitHub templates for pixie-succinct
 
 Projects, issues and comments in the public `pixie-succinct` team are workspace-visible. Share results and discussion there. Use IDs or access-controlled references for restricted artifacts. Keep blind review packets, private messages and credentials off the board. For a rehearsal, fill in templates locally. Replace angle brackets and use `unknown` where evidence is missing. [Workflow](workflow.md) defines transitions, [fitness](fitness.md) defines points, and [publishing](publishing.md) defines permissions. A completed form grants none.
 
@@ -54,18 +54,19 @@ State / disposition / reason: <Backlog / pending / ...> | Owner: <name>
 Repository snapshot: <UTC check time, stars, default branch, latest commit link and date>
 Expected fitness: <benchmark + impact + ease + maintenance + stars + activity = n/85; assumptions>
 Verified fitness: <same breakdown; evidence or unknowns>; regressions: <details>
-Investigation and review: <allocated / run-funded> | Spent: <time> | Remaining: <time or unset> | PR maintenance (exempt): <time>
+Before Integration: <allocated / run-funded> | Spent: <time> | Remaining: <time or unset>
+Since first Integration entry (exempt): <cumulative time including rework>
 Next action: <actor, bounded action, stop condition>; notify via <route/none>
 ```
 
 ## Temporary Linear claim and handback
 
-Follow [operations.md](operations.md) for Coordinator and enrollment rules. Keep one active owner per issue. Check for an existing claim or human takeover before starting. Delegates do not claim separately. Update last progress during work and release the claim at handback before ownership changes. Never automatically pick up Human review.
+Follow [operations.md](operations.md) for Coordinator and enrollment rules. Keep one active owner per issue. Check for an existing claim or human takeover before starting. Delegates do not claim separately. Update last progress during work and release the claim at handback before ownership changes. Never automatically pick up Human research review or Human PR review.
 
 ```text
 Issue/project: <ref> | Active owner: <one owner> | Claim: <active / released>
 Assignment allowance: <time or scope boundary>
-Scout revision: <commit, local edits if any> | Authority: <manual request / weekly budget / open PR>
+Scout revision: <commit, local edits if any> | Authority: <manual request / weekly budget / staging event / approved package / maintainer request>
 Runner: <id> | Session: <id> | Role: <role>
 Provider: <id or unknown> | Variant: <reasoning variant or unknown>
 Start: <timestamp> | Last progress: <timestamp and concrete result>
@@ -78,13 +79,13 @@ Use the [accounting rules](workflow.md#linear-time-accounting). Include time in 
 [AI | Investigator | desktop]
 Model: unknown | Assignment: run-123/task-2
 
-Investigation completed
+Research completed
 Prototype passes the baseline tests. Next: independent review.
 Active: 32m | Charge: issue | Claim released: 14:32 UTC
 Allocated: 2h | Spent: 32m | Remaining: 1h 28m
 ```
 
-For interruptions, replace `completed` with `interrupted` and note where to resume. Use `Charge: project` for discovery or `Charge: exempt` for open-PR maintenance.
+For interruptions, replace `completed` with `interrupted` and note where to resume. Use `Charge: project` for discovery. From first entry into Integration, record **all** work as `Charge: exempt`, including staging, reviews, publication, maintainer feedback and rework even if the state moves back. Track active and cumulative exempt time without reducing the remaining budget.
 
 ## Assignment brief and handback
 
@@ -103,7 +104,7 @@ Extension if needed: <unanswered question, extra cost, decision enabled>; wait f
 
 ## Experiment record and blind packet
 
-At `Investigation -> AI review`, queue the packet and close the worker's claim. Review is a separate assignment. At pickup, give a fresh independent reviewer only this block, its evidence, the rubric and the assignment constraints. Do not send the scored issue, author discussion, or links that reveal estimates. Preserve adverse results.
+At `Research -> AI research review`, queue the packet and close the worker's claim. Review is a separate assignment. At pickup, give a fresh independent reviewer only this block, its evidence, the rubric and the assignment constraints. Do not send the scored issue, author discussion, or links that reveal estimates. Preserve adverse results.
 
 ```text
 Target/problem and source permalinks: <links and concrete claim to test>
@@ -145,15 +146,17 @@ Blind scorecard ref/time: <...>; worker scorecard disclosed at: <later time/ref>
 Reviewer objection and test: <what happened>; worker response: <evidence or concession>
 Final reviewer breakdown /85: <changes from blind estimate, why>
 Unresolved disagreement: <state both positions or none>
-Required test missing? <yes: return to Investigation with named test and owner / no>
+Required test missing? <yes: return to Research with named test and owner / no>
 After reveal, human request addressed? <request ref, evidence for each requested comparison, remaining gaps or not applicable>
 Reviewer verdict after complete discussion: <Approve / Consider / Reject> | Why: <...>
 If rejection proposed: <strongest case for continuing, alternatives tested, response, independent confirmation or disagreement>
-Next: <Investigation for missing evidence / Dropped only under technical rejection rule / Human review for decision>
+Next: <Research for missing evidence / Dropped only under technical rejection rule / Human research review for decision>
 Handback: <owner, evidence ref, revisit condition or next test, time>
 ```
 
-## Human review summary
+<a id="human-review-summary"></a>
+
+## Human research review summary
 
 The Coordinator posts one signed Linear handoff after discussion. Use the investigator's implementation facts and measurements and the reviewer's final assessment. Keep the technical section even for negative results. If a reviewed rejection closes the issue, use the same structure with disposition and revisit conditions instead of a human decision. This comment doubles as the assignment's accounting entry.
 
@@ -163,7 +166,7 @@ Choose the Pixie classification that describes the candidate. **Direct integrati
 [AI | Coordinator | <runner ID>]
 Model: <model ID or unknown> | Assignment: <review assignment ID>
 
-## Human review: <target and change>
+## Human research review: <target and change>
 Reviewer: <Approve / Consider / Reject> | Verified fitness: <n>/85
 <What improved for which workload, and the most important limitation.>
 
@@ -204,31 +207,60 @@ Separate component results from full workload results. If unmeasured, replace th
 
 ### Human decision
 Coordinator recommends: <action and reason>. <Alternative and what evidence would change the decision.>
+Moving this issue into Integration authorizes public staging on the bot fork only. It does not approve an upstream PR.
 
 ### Evidence and time
-<Investigation and independent review links, revision and restricted evidence IDs.>
-Active: <duration> | Charge: issue | Claim released: <UTC>
+<Research and independent review links, revision and restricted evidence IDs.>
+Active: <duration> | Charge: <issue / exempt after first Integration entry> | Claim released: <UTC>
 Allocated: <amount or run-funded> | Spent: <cumulative> | Remaining: <time or unset>
 ```
 
-## Human decision on first upstream PR
+## Internal PR comments on GitHub
+
+The Worker prepares the production PR within `@pixie-scout`'s public fork. Both comments below are public. Omit internal data, including Linear links, assignment IDs, private evidence references, scores and internal deliberations. Use public-safe signatures, not the Linear header.
+
+In AI PR review, the independent reviewer posts a signed comment from the upstream maintainer's perspective. Recheck fixes and record the resolution against the current revision.
 
 ```text
-Issue: <ref> | State: Human review | Discussion and outstanding objections: <refs>
-Reviewer verdict: <Approve / Consider / Reject, rationale ref> (advisory only)
-Approval package ID: <binds exact patch, evidence and PR text>
-Target repo/base: <...>; exact patch: <immutable private ref + digest>
-Benchmark evidence: <versioned record ID and restricted raw results ref>; limitations: <...>
-Exact proposed PR title/body: <versioned private text ref>
-PR text covers: <AI contribution, accountable human @handle, measured benefit,
-  workload/boundary, limitations and reproduction steps>
-Policy check: <link, verified compatibility>; open PR follow-up load: <count + obligations>
-Human decision, actor, time: <awaiting / decline / move Human review -> Integration>
-Publisher preflight: <check actual human move, same patch/evidence/text, no existing PR>
-Result: <private handback, existing PR link, or newly opened PR link>
+Independent AI reviewer: <public signature> | Head/base: <SHAs>
+Strongest reason upstream might reject this production patch: <specific risk or simpler alternative>
+Checks and results: <correctness, compatibility, cost, benefit, tests and gaps>
+Resolution: <changes needed / agreement with worker and why>
 ```
 
-A package change before opening requires a fresh human decision. An unrelated metadata edit such as a label does not. After an uncertain publication result, check upstream for an existing PR and recheck approval before retrying.
+Only after agreement, the Coordinator posts the designated proposal comment on that internal PR. Follow [publishing.md](publishing.md) for the authoritative package ID and exact text boundaries. Keep the signature and package metadata outside the proposed text.
+
+```markdown
+Proposed upstream PR | AI Coordinator: <public signature>
+Package ID: <ID>
+Title: <exact upstream title>
+Body:
+<exact upstream body including change, measured benefit, workload and boundary,
+limitations, reproduction steps, AI contribution and accountable human @Malkovsky>
+```
+
+## Integration and publication record in Linear
+
+Use the AI signature and update the issue at each handoff. Verify scoped `@pixie-scout` access from Integration onward. Stop and record a blocker if verification fails.
+
+```text
+Issue/state: <ref, old -> new or unchanged> | Original upstream PR: <URL or none>
+Human research review -> Integration: <verified human actor, event, UTC; public staging only>
+Bot access: <verified identity, scope, UTC or blocker> | Policy: <link and compatibility>
+Integration: <Worker, internal PR URL, target repo, head/base SHAs, tests and results>
+AI PR review: <signed comment URL, objection, response, agreement or required fixes>
+Human PR review: <Coordinator's designated comment URL and revision>
+Package ID: <binds head/base, immutable evidence including limitations and exact upstream title/body>
+Evidence: <versioned refs> | Waiting on us / maintainers: <counts and obligations>
+GitHub review: <pending / changes requested / Approve, actor, URL, UTC, reviewed SHA, package ID>
+Publisher preflight: <current approval and package verified, existing PR check or blocker>
+Result: <held / verified upstream PR URL and revision> | Next: <owner and action>
+Active: <duration> | Charge: exempt | Cumulative exempt: <time> | Claim released: <UTC>
+```
+
+Require an authenticated GitHub **Approve** review by `@Malkovsky` on the internal PR with the matching package ID in the review body. Neither a comment nor a Linear move suffices. Recheck immediately before submission. Changed package inputs require fresh approval. Stop on conflicting rules or uncertain results and reconcile upstream before retrying. Enter `Maintainer review` only after verifying and linking the upstream PR in Linear.
+
+Record minor feedback, autonomous fixes and retests on the same issue. For substantial feedback, return to `Integration`, repeat both PR reviews and update the original upstream PR after fresh approval. Never replace it. Record the merge permalink before `Released`.
 
 ## Decision, digest and human request
 

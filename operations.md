@@ -26,7 +26,7 @@ After an update, re-read `AGENTS.md`, this file and the applicable workflow, rol
 
 1. Inspect the current client, environment, available tools, model catalog and supported reasoning variants. Use read-only checks for Linear team `PIX`, public GitHub access and isolation capabilities. Never print secrets, test writes, execute target code or change permissions. Mark anything you cannot verify as unknown.
 2. Check for the optional [ai_for_cpp reference](cpp.md) in an operator-provided checkout or a sibling of the directory containing the Scout workspace (`../../ai_for_cpp` from this checkout). Verify the pinned commit locally. If unavailable, propose the pinned online reference when network access is allowed, otherwise use target-native guidance. Do not install anything.
-3. Ask the [execution question](#execution-decision) before presenting the proposed profile. Record the answer separately from tool availability. Ask the operator to choose the allowed provider/model/variant combinations, preferred order, roles and limits. List changes on re-enrollment. No implicit approval of paid alternatives.
+3. Ask about [execution](#execution-decision) and [optional publishing](#publishing-enrollment) separately before presenting the proposed profile. Ask the operator to choose the allowed provider/model/variant combinations, preferred order, roles and limits. List changes on re-enrollment. No implicit approval of paid alternatives.
 4. Wait for explicit approval of the complete record before creating or replacing it. Save only the approved record locally, confirm the path and exit. If saving fails, report that enrollment did not complete. Do not post the profile to Linear. The operator can revoke it by marking it revoked or removing it.
 
 ```text
@@ -38,6 +38,8 @@ Allowed roles, delegation and checkout permissions:
 Execution mode: <bubblewrap / docker / operator-managed / static-only>
 Boundary: <environment, configuration, date, probe results or operator confirmation, limits>
 Target execution: <disabled / explicitly approved actions and scope>
+Publishing: <disabled / integration-capable; isolated publisher reference and allowed operations>
+Publisher verification: <GitHub login, date, isolation checks, operator attestations, remaining limits>
 Approved pool in preference order (one row per combination):
   provider | model ID | reasoning variant | fast or strong | cost constraints
 Other spending limits / expiry if any:
@@ -56,37 +58,48 @@ During enrollment and re-enrollment, ask **How should this runner execute third-
 
 For any execution mode other than static-only, report the boundary and its limitations, then explicitly ask which configure, build, test and benchmark actions the operator authorizes. Record the answer separately. An absent answer, failed check or missing attestation leaves execution disabled. Offer another choice or defer setup; never silently fall back to host execution. Reconfirm if the environment changes. Existing profiles remain restricted until re-enrolled. No choice changes publishing permissions.
 
+### Publishing enrollment
+
+Ask **Should this installation remain research-only or use an isolated publisher for integration?** Default to disabled, including when a profile omits this field. Research requires no bot token.
+
+For integration, require credential isolation. Recommend a dedicated OS user (`scout-publisher`) with its own GitHub CLI configuration on personal workstations. Alternatives include a dedicated VM or isolated container, an external publishing service, or an explicitly operator-managed boundary. Record the choice, what was verified and what the operator attests. A different CLI config under the same unrestricted user does not protect a token. Check for access through shared mounts, unrestricted privilege escalation and WSL host interoperability.
+
+The operator provisions the token inside that boundary. Record only a nonsecret reference. Have the publisher verify its authenticated login with a read-only check such as `gh api user --jq .login`. Require `pixie-scout` and confirm Git pushes use the same identity. Never switch the operator's default account. Missing credentials, uncertain isolation or the wrong identity leave publishing disabled. Do not test by writing to GitHub during enrollment.
+
 ## Orchestrate
 
-`/orchestrate` runs at most **one bounded assignment in one stage**. An investigation can hand off to AI review, but conducting that review is another assignment. A bounded search on a project also counts as one assignment.
+`/orchestrate` runs at most **one bounded assignment in one stage**. Each review is a separate assignment. A bounded search on a project also counts as one assignment.
 
 `/orchestrate 30m` or `/orchestrate 4h` accepts one positive whole number followed by `m` or `h`. Reject other arguments before claiming work. Record the start time. Check elapsed wall time before each new dispatch, including after selection. At or beyond the limit, exit. Never interrupt an assignment because this timer expired. The timer does not extend an allocation or override a stop condition.
 
 1. Check the active local profile and identify the [source of work authorization](workflow.md#work-authorization). An explicit operator invocation designates this enrolled runner as Coordinator for the run, unless another is active. Inspect the board, relevant comments, claims, feedback, budget and handoffs. Check required statuses by name. Don't invent a missing state or change team settings.
-2. Apply workflow priorities and select one eligible project search or issue assignment. Skip human-owned work, active claims, unresolved blockers, Human review, Postponed, Dropped and Released. Include pending human decisions in the brief. If nothing qualifies, report why and exit without polling.
+2. Select one eligible assignment. Skip human-owned work, active claims, unresolved blockers, both human decision queues, Postponed, Dropped and Released. A publisher may reconcile a recorded GitHub decision without taking the human's turn. Include pending decisions in the brief. If nothing qualifies, report why and exit without polling.
 3. Select an approved model and delegate a bounded [role brief](roles.md) with scope, budget, stop condition and expected output. Use the claim procedure below. For an issue follow Work. For a project use the scout role and record activity only in signed project comments. Keep the coordinator responsible for board updates when the delegate must be blind.
 4. Collect results, check evidence, log the handback and release the claim. Report what changed, spending, the next owner and outstanding decisions. Stop after one assignment by default. In timed mode refresh the board between assignments. Do not repeatedly dispatch a failed or blocked assignment without new evidence.
 
 ## Work
 
-`/work PIX-42 [investigate|review|maintain]` handles one issue only. Validate the `PIX-` identifier and positive issue number before lookup. Reject extra arguments. A manual selection may prioritize this issue but cannot skip a gate. Infer the role from status when omitted. If a requested role conflicts with the state, explain and stop without mutation.
+`/work PIX-42 [investigate|review|integrate|maintain]` handles one issue only. Validate the `PIX-` identifier and positive issue number before lookup. Reject extra arguments. A manual selection may prioritize this issue but cannot skip a gate. Infer the role from status when omitted. If a requested role conflicts with the state, explain and stop without mutation.
 
 | State | Action |
 |---|---|
-| Backlog or Investigation | `investigate`: check the [entry reason](workflow.md#investigation-entry) and [work authorization](workflow.md#work-authorization) before claiming. Hand off a complete experiment to AI review. |
-| AI review | `review`: coordinate the blind pass, worker response and final recommendation. Apply the [technical rejection rule](workflow.md#technical-rejections). Missing tests return to Investigation. Incomplete discussion stays in AI review. |
-| Integration | `maintain`: follow up on the linked open PR. If none exists, only a designated publisher may act after verifying the separate human gate. |
-| Human review, Postponed, Dropped, Released or unknown | Report the pending decision, blocker or disposition. Do not claim or advance. |
+| Backlog or Research | `investigate`: check the [entry reason](workflow.md#research-entry) and [work authorization](workflow.md#work-authorization) before claiming. Hand off a complete experiment to AI research review. |
+| AI research review | `review`: coordinate the blind pass, worker response and final recommendation. Apply the [technical rejection rule](workflow.md#technical-rejections). |
+| Integration | `integrate`: verify the human transition and stage a production contribution in the bot's fork. |
+| AI PR review | `review`: challenge the actual patch against upstream needs. After agreement the Coordinator prepares the submission comment. |
+| Human PR review | Wait for the human. Only the publisher may reconcile and act on the [GitHub decision](publishing.md#submission-approval). |
+| Maintainer review | `maintain`: follow the existing upstream PR and record the outcome in Linear. |
+| Human research review, Postponed, Dropped, Released or unknown | Report the pending decision, blocker or disposition. Do not claim or advance. |
 
-For review, the command session coordinates access to Linear. Give a **different, fresh session** only the unscored packet, rubric and scope, never the scored description or previous conclusions. Prefer a different approved model family when available. The same model in a new session is acceptable. If blind review is unavailable, defer. Save the blind assessment before any discussion. Preserve disagreements in the final handoff.
+Use a **different, fresh session** for each independent review. Prefer a different approved model family when available. For research review give only the unscored packet, rubric and scope, never the scored description or previous conclusions. Save the blind assessment before discussion. For PR review provide the actual diff, tests and upstream conventions. Preserve disagreements. If independent review is unavailable, defer.
 
 ## Dispatch and claims
 
-Match execution requirements to the runner before claiming. Skip execution-only assignments on static-only runners. If an investigation reaches that boundary, keep it in Investigation, record the missing test and required capability, and release the claim. Route it to a capable enrolled runner when available. Skip repeat pickup by runners with the same blocker.
+Match execution requirements to the runner before claiming. Skip execution-only assignments on static-only runners. If an investigation reaches that boundary, keep it in Research, record the missing test and required capability, and release the claim. Route it to a capable enrolled runner when available. Skip repeat pickup by runners with the same blocker.
 
 For both direct and orchestrated work, reconcile [Linear time accounting](workflow.md#linear-time-accounting) before pickup. Assign a unique ID at claim time. On completion or interruption, include active time in the results comment. For projects, include cumulative discovery totals in that same comment and leave the description unchanged. For issues, refresh the description summary. Delegates report time to the owner rather than posting separate charges.
 
-Check the profile before each dispatch, including manually selected work. Require the relevant permissions and available allocation. For target execution, match the approved scope and verified or operator-attested environment. Use fast models for retrieval, deduplication and routine checks, stronger ones for ambiguous experiments and skeptical review. Respect the approved provider, model, reasoning level and cost constraints. If a preferred option is unavailable, choose another approved combination. If the client cannot honor the selection or delegation permissions, defer rather than silently accepting a default.
+Check permissions before every dispatch. Require research allocations only before first entry into Integration. From that entry, record exempt time even on rework. Processing integration stages requires verified publisher access. Skip an unavailable assignment without changing issue state. Delegate tests to a separate execution environment with no bot credential. Use fast models for routine checks and stronger ones for ambiguous experiments and skeptical review. Respect approved models and costs. If no approved option is available, defer.
 
 Use one active Coordinator. Other enrolled runners may take explicit human assignments on noncompeting items. Record a temporary [assignment](templates.md) on the Linear issue or project, separate from its status. Check the latest claim before and after recording yours. Linear edits are not atomic locks. If claims conflict, stop and ask the operator to resolve ownership. A delegate works under the same assignment, not a rival claim.
 
