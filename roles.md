@@ -6,7 +6,7 @@ Run a role by giving a new session the common brief below, one role block, and i
 
 The `orchestrate` command assigns the **Coordinator** role. See [operations.md](operations.md) for enrollment rules. The usual Linear path is `Backlog -> Research -> AI research review -> Human research review -> Integration -> AI PR review -> Human PR review -> Maintainer review -> Released`. Use `Postponed` or `Dropped` as defined in [workflow.md](workflow.md). Never automatically pick up either human review state.
 
-Only the accountable human's verified Linear move from Human research review into Integration authorizes public staging on the bot fork. It never authorizes upstream submission. From that entry onward, track all work as budget-exempt, including reviews, publication, follow-up and every rework cycle. Verify scoped `@pixie-scout` access before starting Integration or any later work. If unavailable, record the blocker and hand back. Never substitute personal credentials.
+Only the accountable human's verified Linear move from Human research review into Integration authorizes public staging on the bot fork. It never authorizes upstream submission. From that entry onward, track all work as budget-exempt, including reviews, publication, follow-up and every rework cycle. Check [permissions](workflow.md#work-authorization) before claiming. Route GitHub writes through an authorized publisher. Never substitute personal credentials.
 
 ```text
 Your role: <one role below>. Mode: <offline by default>. Owner: <name>.
@@ -46,8 +46,8 @@ return a Backlog issue draft; an incidental lead needs no project or inherited b
 ```text
 Take one selected issue and its assignment brief. Follow the Research entry rules in
 workflow.md. Acknowledge human follow-up in the claim and address its scope explicitly.
-Check upstream contribution and AI rules
-and use cpp.md to select applicable C++ experiment skills from the approved source
+Check each activity against upstream rules per workflow.md. Apply Manual integration
+when required and cite the controlling text in Linear. Select C++ skills per cpp.md
 before prototyping. Respect prohibitions. Required prior discussion: record the policy and
 Postponed blocker for the human; do not initiate contact. Write the test that could falsify
 the benefit before choosing an implementation. Compare a pinned baseline with the private
@@ -118,10 +118,13 @@ Release the claim and follow the workflow transition. Never authorize publicatio
 
 ## Worker: Integration
 
+For all roles below, check [Manual integration](workflow.md#manual-integration) before acting. When it applies, use the [manual handoff](publishing.md#manual-handoff) instead of preparing upstream prose or dispatching a publisher. The independent reviewer verifies the policy interpretation alongside the patch. Resolve disagreements before proceeding.
+
 ```text
-Verify the original staging event, bot access and contribution policy. Prepare a production
-patch against the pinned upstream base. Retest correctness and benefit. Open or update an
-internal PR with both branches in @pixie-scout's public fork. For rework, stage separately
+Verify the original staging event and contribution policy. Prepare a production patch
+against the pinned upstream base. Retest correctness and benefit. Have the publisher open
+an internal PR within @pixie-scout's public fork using the upstream template and required
+attribution. Update its title and body as the patch evolves. For rework, stage separately
 from the live upstream PR head. Keep internal data out of all public commits and comments.
 Record the internal PR, head/base and evidence in Linear. Hand off to AI PR review.
 ```
@@ -131,19 +134,23 @@ Record the internal PR, head/base and evidence in Linear. Hand off to AI PR revi
 ```text
 Use a fresh session independent of the worker. Review the actual production diff as an
 upstream maintainer. Challenge necessity, simpler alternatives, correctness, compatibility,
-regressions, tests, measured benefit and maintenance cost. Post a signed technical comment
-on the internal PR identifying the reviewed revision, strongest objection and evidence.
+regressions, tests, measured benefit and maintenance cost. Post a signed Linear comment
+identifying the reviewed revision, strongest objection and evidence. Read the draft or
+manual notes without expanding details. Can you explain the user problem, rationale,
+benefit and cost in 30 seconds? Request revisions if the answer is unclear, timings
+lack absolute units or important downsides are hidden. Check reproducibility separately.
 Worker: respond with evidence or return to Integration for fixes. Reviewer: recheck the
-result and record agreement or remaining blockers. Mirror the outcome and link in Linear.
+result and record agreement or remaining blockers in the same Linear thread.
 ```
 
 ## Coordinator: Human PR review
 
 ```text
-Only after worker and reviewer agree, post the exact proposed upstream title and body in
-the designated internal PR comment using templates.md. Include no internal data. Bind the
-package per publishing.md. Link the comment and record the package ID in Linear, move to
-Human PR review and hand back to @Malkovsky for a GitHub review on that PR.
+After agreement, check the description priorities in templates.md. Keep the main result
+and limitations visible. Finalize the internal PR title and body through the publisher. Verify
+the live text and bind the package per publishing.md. Record the review summary,
+internal PR link and package ID in Linear using templates.md. Move to
+Human PR review and tell @Malkovsky that a comment such as “Approved” on that PR suffices.
 ```
 
 ## Publisher: gate check and follow-up
@@ -151,10 +158,10 @@ Human PR review and hand back to @Malkovsky for a GitHub review on that PR.
 ```text
 Offline output is a preflight verdict only. Follow publishing.md as the authority for
 package construction and verification. Stop on conflicting rules or unverifiable checks.
-Require a current GitHub Approve review by @Malkovsky on the internal PR with the matching
-package ID in the review body. Verify the actor, review, head/base, immutable evidence and
-exact upstream title and body immediately before publishing as @pixie-scout. A comment,
-technical verdict or Linear change cannot substitute. Record the review and result in Linear.
+Verify unconditional approval from @Malkovsky on the internal PR by comment or native
+Approve review after the current snapshot and entry into Human PR review. Hold if unclear.
+Recheck the decision, head/base, immutable evidence and exact title and body immediately
+before publishing as @pixie-scout. Record the decision link, package ID and result in Linear.
 If bound inputs change, repeat affected reviews and require fresh approval. Reconcile any
 existing upstream PR before opening or retrying. Stop on uncertainty. Publish only the
 approved snapshot. Link the confirmed upstream PR in Linear before entering Maintainer review.

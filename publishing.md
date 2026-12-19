@@ -20,7 +20,20 @@ For operator-managed security, rely on the recorded operator confirmation only w
 
 ## Publisher boundary
 
-Only an [enrolled publisher](operations.md#publishing-enrollment) performs GitHub writes. Keep the bot credential inaccessible to ordinary agents, child sessions and builds. Never put it in a profile, global environment, prompt, log or issue. Never run target code, tests or repository hooks as the publisher. Pass immutable artifacts between the worker and publisher. Recheck the bot identity and scope before writes. Stop if anything resolves to a personal account. The handbook specifies checks; it does not enforce OS permissions.
+An [authorized runner](operations.md#publishing-enrollment) can act as publisher directly. Load the bot token from its local reference only for the GitHub operation. For GitHub CLI, supply `GH_TOKEN` to that process alone. Check `gh api user --jq .login` with the same credential before writes. Stop on missing, expired or mismatched credentials. Ensure HTTPS pushes use the bot token too. Never fall back to personal SSH keys or switch the default account.
+
+Keep the token out of profiles, prompts, logs, remote URLs and global environments. Never pass it to delegates, target code, builds, tests or repository hooks. Use a clean publishing context for the approved snapshot. An optional local MCP helper can check identity, destination and revision to prevent mistakes. It is not a security boundary and does not replace either approval.
+
+## Manual handoff
+
+Before any GitHub write, check the [issue label and target rules](workflow.md#manual-integration). `Manual integration` overrides automatic submission, retries and routine follow-up, even after approval or on an existing PR. If the policy or label cannot be verified, hold the write.
+
+1. Keep the human staging decision in Linear. After that decision, prepare and independently review permitted code and tests. Use an internal fork PR only if allowed, with a factual engineering summary. Otherwise use a private patch. Never push to a branch backing a live upstream PR.
+2. In Human PR review, give the human [technical notes](templates.md#manual-integration-handoff) in Linear, not a ready-to-post description. The human reviews and understands the change, writes the public text, discloses assistance as required and submits personally. An “Approved” comment cannot dispatch the bot.
+3. Verify the human's upstream PR URL, target, author and diff against the reviewed change. Record the link and revision in Linear before entering Maintainer review. Flag discrepancies for review. Do not retry a missing submission.
+4. Monitor feedback and record it in Linear. Agents may prepare and test permitted fixes privately. The human handles all upstream communication and publishes every revision, including minor fixes. Repeat both PR reviews for substantial changes. Verify the merge as usual.
+
+The bot submission and autonomous follow-up rules below apply only when the target permits them and manual integration is not required.
 
 ## Public staging
 
@@ -28,18 +41,22 @@ Check upstream contribution and AI policies before building. If discussion must 
 
 1. Create or reuse `pixie-scout/<repo>`. Verify its parent, intended upstream base and fork default branch. Keep that branch aligned with upstream. Use a distinct contribution branch and inspect its entire diff and history for unintended files or disclosures.
 2. The worker prepares production code and tests in the execution environment. The publisher pushes the checked revision and opens an internal PR as `@pixie-scout`. Explicitly target the **fork's own** base branch. Both branch and internal PR are public. Link them from Linear. Never merge the internal PR.
-3. In **AI PR review**, an independent reviewer challenges user value, simplicity, maintenance, dependencies, compatibility, tests and portability against the exact diff. Record the assessment through a signed bot comment. Resolve material objections before advancing. A bot comment cannot count as a human review.
-4. On agreement, the Coordinator posts the proposed upstream title and full body as a designated internal PR comment via the publisher. Follow the upstream template. Explain the problem, change, trade-offs, reproduction and tests. Disclose AI involvement and identify `@Malkovsky` as accountable. Keep Scout metadata outside the proposed text. Never expose private evidence, workspace links or credentials on either PR.
+3. Use the internal PR's actual title and body as the upstream draft from the start. Follow the upstream template. The worker keeps the draft current as the patch evolves. Explain the problem, change, trade-offs, reproduction and tests. Disclose AI involvement and link to [Malkovsky](https://github.com/Malkovsky) as the accountable human. Reserve direct mentions for explicit requests for attention. Keep Scout metadata, scores, private evidence and Linear links off GitHub.
+4. In **AI PR review**, an independent reviewer challenges user value, simplicity, maintenance, dependencies, compatibility, tests and portability against the exact diff. Check that the [PR description](templates.md#internal-pr-title-and-description) stands on its own. A maintainer must be able to assess each claim without reading earlier drafts, comments or private records. Discuss objections, responses and evidence in signed Linear comments only. On agreement, the Coordinator summarizes the verdict in Linear and finalizes the draft. An authorized publisher applies any edits to the PR itself. Do not post a separate report on GitHub.
 
 ## Submission approval
 
-Bind the destination repository, base branch and revision, internal PR, head SHA, immutable evidence digest and exact proposed title and body to one immutable package ID. Retain the snapshot privately. Show the ID alongside the proposed text and link the comment from Linear. Enter **Human PR review**.
+Read back the internal PR. Bind its exact title and body, PR identity, head SHA, destination repository, base branch and revision and immutable evidence digest to one package ID. Retain the snapshot privately. Record the ID and internal PR link in Linear, then enter **Human PR review**. Keep the ID out of the PR title and description.
 
-`@Malkovsky` checks the diff and maintainer-facing text, then submits a native GitHub **Approve** review on that internal PR with the package ID in the review body. GitHub associates the review with code, not the editable description. Record the review URL, actor, commit and ID in Linear. No second Linear approval is needed.
+On the internal PR, @Malkovsky can post a regular comment such as “Approved” or “Ready for upstream”, or submit a native GitHub **Approve** review. No command, package ID or second Linear approval is required from the human.
 
-Immediately before submission verify the current Linear state, latest valid human approval, exact snapshot, live branch heads and comment contents. A dismissed, superseded or mismatched approval is invalid. If code, base, evidence or text changes, show the delta and obtain fresh approval after the affected checks. Metadata-only changes do not cancel approval. If unable to guarantee the approved revision, stop.
+Verify the author from GitHub and the original posting or submission time. The decision must follow both the current snapshot and the latest entry into **Human PR review**. A native review must cover the current head. Read the whole message in context: accept only unconditional approval to submit the entire contribution. A quoted approval, an inline acknowledgment of one fix or “Approved once you update the tests” does not qualify. If intent or timing is unclear, hold and ask for clarification.
 
-Open a **new upstream PR** as `@pixie-scout` from the reviewed branch using only the approved title and body. Never transfer internal comments. Before any create or retry, check the intended repository, base and head for an existing PR. Reconcile ambiguous results before retrying. Confirm the upstream URL and revision, record both PR links in Linear, then enter **Maintainer review** and close the internal PR without merging.
+Record the decision permalink, actor, time and corresponding package ID in Linear. Recheck the original decision and subsequent feedback before acting. A deleted, withdrawn or superseded approval cannot authorize submission. If an edit makes the original decision uncertain, request a fresh comment.
+
+Immediately before submission compare the live branch heads, evidence and internal PR title and body with the approved snapshot. Verify the current Linear state and latest valid human approval. A dismissed, superseded or mismatched approval is invalid. If code, base, evidence or text changes, show the delta and obtain fresh approval after the affected checks. Metadata-only changes do not cancel approval. If unable to guarantee the approved revision, stop.
+
+Open a **new upstream PR** as `@pixie-scout` from the reviewed branch. Copy the approved title and body verbatim. Never regenerate text, append a footer or transfer internal comments at submission. Before any create or retry, check the intended repository, base and head for an existing PR. Reconcile ambiguous results before retrying. Confirm the upstream URL, head SHA, title and body, record both PR links in Linear, then enter **Maintainer review** and close the internal PR without merging.
 
 ## Maintainer feedback
 

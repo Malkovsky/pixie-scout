@@ -14,7 +14,9 @@ Never infer the target repository from the current working directory. Before edi
 
 ## Operating Scout
 
-Linear owns workflow state. A human move into Integration permits public staging in the bot's fork only. Follow [both approval gates](publishing.md#public-staging) before upstream submission. Research runners have no bot access and must skip integration work.
+Check [Manual integration and target contribution rules](workflow.md#manual-integration) before work. When manual integration applies, only the human writes upstream text, submits, replies and publishes revisions, even after approval.
+
+Linear owns workflow state and AI discussion. A human move into Integration permits public staging in the bot's fork only. Follow [both approval gates](publishing.md#public-staging) before upstream submission. Only GitHub writes require bot access. Reviewers can inspect the public PR and report in Linear without it.
 
 Sign every AI-authored Linear comment and reply using the [AI signature](templates.md#ai-signature), even when posting through the operator's account.
 

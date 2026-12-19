@@ -49,7 +49,8 @@ Simpler alternative to compare: <non-Pixie fix/status quo>
 Duplicate check: <active AND closed queries by repo, workload and problem; hits>
 Existing match: <append evidence there instead of filing; keep its state>
 Related applications in other repos: <links and relationship>
-Contribution/AI policy: <links, constraints, prior-contact requirement>
+Contribution/AI policy: <dated permalink and quote; code, staging, text, identity, disclosure, replies, prior contact>
+Manual integration: <required / human choice / not required / unclear; reason and next owner>
 State / disposition / reason: <Backlog / pending / ...> | Owner: <name>
 Repository snapshot: <UTC check time, stars, default branch, latest commit link and date>
 Expected fitness: <benchmark + impact + ease + maintenance + stars + activity = n/85; assumptions>
@@ -168,6 +169,7 @@ Model: <model ID or unknown> | Assignment: <review assignment ID>
 
 ## Human research review: <target and change>
 Reviewer: <Approve / Consider / Reject> | Verified fitness: <n>/85
+Publication route: <manual / bot eligible / blocked; policy link, controlling wording and human responsibilities>
 <What improved for which workload, and the most important limitation.>
 
 ### Technical approach
@@ -215,50 +217,68 @@ Active: <duration> | Charge: <issue / exempt after first Integration entry> | Cl
 Allocated: <amount or run-funded> | Spent: <cumulative> | Remaining: <time or unset>
 ```
 
-## Internal PR comments on GitHub
+## AI PR review in Linear
 
-The Worker prepares the production PR within `@pixie-scout`'s public fork. Both comments below are public. Omit internal data, including Linear links, assignment IDs, private evidence references, scores and internal deliberations. Use public-safe signatures, not the Linear header.
-
-In AI PR review, the independent reviewer posts a signed comment from the upstream maintainer's perspective. Recheck fixes and record the resolution against the current revision.
+Use the [AI signature](#ai-signature) for the review and each reply. Keep the discussion in Linear. Recheck fixes against the current revision.
 
 ```text
-Independent AI reviewer: <public signature> | Head/base: <SHAs>
+Internal PR: <URL> | Head/base: <SHAs>
 Strongest reason upstream might reject this production patch: <specific risk or simpler alternative>
 Checks and results: <correctness, compatibility, cost, benefit, tests and gaps>
+First read: <user problem, rationale, measured effect and trade-off visible without expanding details; missing or misleading claims>
 Resolution: <changes needed / agreement with worker and why>
 ```
 
-Only after agreement, the Coordinator posts the designated proposal comment on that internal PR. Follow [publishing.md](publishing.md) for the authoritative package ID and exact text boundaries. Keep the signature and package metadata outside the proposed text.
+## Manual integration handoff
 
-```markdown
-Proposed upstream PR | AI Coordinator: <public signature>
-Package ID: <ID>
-Title: <exact upstream title>
-Body:
-<exact upstream body including change, measured benefit, workload and boundary,
-limitations, reproduction steps, AI contribution and accountable human @Malkovsky>
+For [Manual integration](workflow.md#manual-integration), use a signed Linear comment instead of the bot submission template. Lead with the user problem, why the change helps, a representative comparison and the main downside. Put detailed evidence below that summary. Leave the upstream wording to the human.
+
+```text
+Manual integration: <reason, policy permalink, quote and required disclosures>
+Reviewed change: <target, base, revision, internal PR or private patch, review verdict>
+User benefit and cost: <before/after, alternatives, trade-offs and limitations>
+Evidence: <absolute measurements with units, workload, runnable benchmark, data and tests>
+Human action: <inspect, author and submit personally / reply / publish revision>
+Upstream: <awaiting human submission or verified PR URL and revision>
 ```
+
+## Internal PR title and description
+
+Follow the upstream template and keep the draft current. Give the title a concrete action and scope. A maintainer should understand the case for the change in about 30 seconds. For an ordinary optimization, aim for 150 to 250 words of visible prose or less if the case is simple. This is a guide, not a limit.
+
+Keep these points visible, in priority order:
+
+1. Who encounters the problem and when? Lead with the practical effect that the evidence supports, even if it differs from the original research goal.
+2. What does the current code do, what changes and why should that help? Explain the rationale before implementation details. Distinguish a suspected cause from a measured effect.
+3. What changed in practice? Give representative baseline and candidate values with units, workload and measurement scope. Use a small table for several comparisons. Percentages alone are insufficient.
+4. What would maintainers take on? Summarize correctness checks, added complexity, compatibility costs and important gaps. Keep material regressions, conflicting results and limitations visible even when the full data is collapsed.
+
+Use named `<details>` sections where supported for extended tables and reproduction steps. Identify revisions, environment, commands, data, timed boundaries, repeat counts and statistical methods for each comparison. Explain differences between protocols. Link runnable benchmarks, data and raw results where available and safe to share. A reader should be able to judge the claims without opening links, reading earlier comments or accessing private records.
+
+Keep scores, package IDs, agent signatures and workspace links in Linear. Use a profile link instead of an @mention in the disclosure:
+
+> AI agents prepared and tested this change. [Malkovsky](https://github.com/Malkovsky) is responsible for follow-up.
 
 ## Integration and publication record in Linear
 
-Use the AI signature and update the issue at each handoff. Verify scoped `@pixie-scout` access from Integration onward. Stop and record a blocker if verification fails.
+Use the AI signature and update the issue at each handoff. Verify scoped `@pixie-scout` access before GitHub writes only.
 
 ```text
 Issue/state: <ref, old -> new or unchanged> | Original upstream PR: <URL or none>
 Human research review -> Integration: <verified human actor, event, UTC; public staging only>
-Bot access: <verified identity, scope, UTC or blocker> | Policy: <link and compatibility>
+Bot access: <not needed / verified identity, scope, UTC / blocker> | Policy: <link and compatibility>
 Integration: <Worker, internal PR URL, target repo, head/base SHAs, tests and results>
-AI PR review: <signed comment URL, objection, response, agreement or required fixes>
-Human PR review: <Coordinator's designated comment URL and revision>
+AI PR review: <Linear thread URL, objection, response, agreement or required fixes>
+Human PR review: <Coordinator summary, internal PR URL, final revision, snapshot and stage entry times in UTC>
 Package ID: <binds head/base, immutable evidence including limitations and exact upstream title/body>
 Evidence: <versioned refs> | Waiting on us / maintainers: <counts and obligations>
-GitHub review: <pending / changes requested / Approve, actor, URL, UTC, reviewed SHA, package ID>
+GitHub decision: <pending / clarify / changes requested / approved, actor, comment or review URL, UTC, matching package ID>
 Publisher preflight: <current approval and package verified, existing PR check or blocker>
 Result: <held / verified upstream PR URL and revision> | Next: <owner and action>
 Active: <duration> | Charge: exempt | Cumulative exempt: <time> | Claim released: <UTC>
 ```
 
-Require an authenticated GitHub **Approve** review by `@Malkovsky` on the internal PR with the matching package ID in the review body. Neither a comment nor a Linear move suffices. Recheck immediately before submission. Changed package inputs require fresh approval. Stop on conflicting rules or uncertain results and reconcile upstream before retrying. Enter `Maintainer review` only after verifying and linking the upstream PR in Linear.
+Ask @Malkovsky to comment “Approved” or equivalent on the internal PR, or submit a native **Approve** review. Scout records the package ID. Apply the [submission checks](publishing.md#submission-approval) immediately before publishing. Changed package inputs require fresh approval. Reconcile upstream before retrying. Enter `Maintainer review` only after verifying and linking the upstream PR in Linear.
 
 Record minor feedback, autonomous fixes and retests on the same issue. For substantial feedback, return to `Integration`, repeat both PR reviews and update the original upstream PR after fresh approval. Never replace it. Record the merge permalink before `Released`.
 

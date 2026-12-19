@@ -38,8 +38,8 @@ Allowed roles, delegation and checkout permissions:
 Execution mode: <bubblewrap / docker / operator-managed / static-only>
 Boundary: <environment, configuration, date, probe results or operator confirmation, limits>
 Target execution: <disabled / explicitly approved actions and scope>
-Publishing: <disabled / integration-capable; isolated publisher reference and allowed operations>
-Publisher verification: <GitHub login, date, isolation checks, operator attestations, remaining limits>
+Publishing: <disabled / enabled; allowed operations and nonsecret credential reference>
+If enabled: <verified GitHub login, check date, token expiry and permission limits>
 Approved pool in preference order (one row per combination):
   provider | model ID | reasoning variant | fast or strong | cost constraints
 Other spending limits / expiry if any:
@@ -60,11 +60,16 @@ For any execution mode other than static-only, report the boundary and its limit
 
 ### Publishing enrollment
 
-Ask **Should this installation remain research-only or use an isolated publisher for integration?** Default to disabled, including when a profile omits this field. Research requires no bot token.
+Ask **Enable GitHub writes on this runner for Integration and PR work?** Default to disabled, including when a profile omits this field. If declined, skip token setup and continue enrollment. Research, read-only PR review and Linear coordination require no bot token.
 
-For integration, require credential isolation. Recommend a dedicated OS user (`scout-publisher`) with its own GitHub CLI configuration on personal workstations. Alternatives include a dedicated VM or isolated container, an external publishing service, or an explicitly operator-managed boundary. Record the choice, what was verified and what the operator attests. A different CLI config under the same unrestricted user does not protect a token. Check for access through shared mounts, unrestricted privilege escalation and WSL host interoperability.
+If the operator opts in, guide them through these steps:
 
-The operator provisions the token inside that boundary. Record only a nonsecret reference. Have the publisher verify its authenticated login with a read-only check such as `gh api user --jq .login`. Require `pixie-scout` and confirm Git pushes use the same identity. Never switch the operator's default account. Missing credentials, uncertain isolation or the wrong identity leave publishing disabled. Do not test by writing to GitHub during enrollment.
+1. Sign in as `@pixie-scout` and [generate a classic personal access token](https://github.com/settings/tokens/new) with `public_repo` only. Name it for the installation and set an expiry. GitHub [lists a limitation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#fine-grained-personal-access-tokens-limitations) for fine-grained tokens contributing to public repositories where the bot is not a member.
+2. Ask the operator to enter the token directly into a local credential manager or an owner-only file outside checkouts and build mounts. Use a hidden prompt, never chat or a command line containing the secret. Ask for the credential reference and confirmation that setup is complete.
+3. Use the [publishing credential rules](publishing.md#publisher-boundary) for a read-only identity check. Require `pixie-scout`. Check the declared permissions for fork, branch and PR operations. Identity alone does not prove write access. Never test with a write during enrollment.
+4. Include the permitted operations in the profile for explicit approval. If setup is incomplete or verification fails, leave publishing disabled and continue research enrollment. No separate OS user, sudo or service is required.
+
+On Linux or WSL, the operator can run `python3 enroll-publisher.py kilo-wsl-desktop` from the handbook root for steps 1 through 3. Replace the example runner ID as needed. The [helper](enroll-publisher.py) verifies the login and scope before asking to save or replace `~/.config/pixie-scout/<runner-id>.token`. This is a plaintext file readable by processes under the same user. Run `python3 enroll-publisher.py kilo-wsl-desktop --check` to verify it without saving. Neither command changes the runner profile or the default GitHub login.
 
 ## Orchestrate
 
@@ -85,9 +90,9 @@ The operator provisions the token inside that boundary. Record only a nonsecret 
 |---|---|
 | Backlog or Research | `investigate`: check the [entry reason](workflow.md#research-entry) and [work authorization](workflow.md#work-authorization) before claiming. Hand off a complete experiment to AI research review. |
 | AI research review | `review`: coordinate the blind pass, worker response and final recommendation. Apply the [technical rejection rule](workflow.md#technical-rejections). |
-| Integration | `integrate`: verify the human transition and stage a production contribution in the bot's fork. |
-| AI PR review | `review`: challenge the actual patch against upstream needs. After agreement the Coordinator prepares the submission comment. |
-| Human PR review | Wait for the human. Only the publisher may reconcile and act on the [GitHub decision](publishing.md#submission-approval). |
+| Integration | `integrate`: verify the human transition and target policy. Stage in the bot's fork only if permitted. Otherwise keep the patch private. |
+| AI PR review | `review`: challenge the patch and policy interpretation in Linear. After agreement the Coordinator prepares the [manual handoff](publishing.md#manual-handoff) or finalizes the bot draft through the publisher. |
+| Human PR review | Wait for the human. For [Manual integration](workflow.md#manual-integration), verify the human's actual submission instead of dispatching a publisher. Otherwise follow the [GitHub decision](publishing.md#submission-approval). |
 | Maintainer review | `maintain`: follow the existing upstream PR and record the outcome in Linear. |
 | Human research review, Postponed, Dropped, Released or unknown | Report the pending decision, blocker or disposition. Do not claim or advance. |
 
@@ -99,7 +104,7 @@ Match execution requirements to the runner before claiming. Skip execution-only 
 
 For both direct and orchestrated work, reconcile [Linear time accounting](workflow.md#linear-time-accounting) before pickup. Assign a unique ID at claim time. On completion or interruption, include active time in the results comment. For projects, include cumulative discovery totals in that same comment and leave the description unchanged. For issues, refresh the description summary. Delegates report time to the owner rather than posting separate charges.
 
-Check permissions before every dispatch. Require research allocations only before first entry into Integration. From that entry, record exempt time even on rework. Processing integration stages requires verified publisher access. Skip an unavailable assignment without changing issue state. Delegate tests to a separate execution environment with no bot credential. Use fast models for routine checks and stronger ones for ambiguous experiments and skeptical review. Respect approved models and costs. If no approved option is available, defer.
+Check permissions before every dispatch. Require research allocations only before first entry into Integration. From that entry, record exempt time even on rework. Require verified publisher access for GitHub writes only. If unavailable, hand off the write without advancing the issue. Delegate tests to a separate execution environment with no bot credential. Use fast models for routine checks and stronger ones for ambiguous experiments and skeptical review. Respect approved models and costs. If no approved option is available, defer.
 
 Use one active Coordinator. Other enrolled runners may take explicit human assignments on noncompeting items. Record a temporary [assignment](templates.md) on the Linear issue or project, separate from its status. Check the latest claim before and after recording yours. Linear edits are not atomic locks. If claims conflict, stop and ask the operator to resolve ownership. A delegate works under the same assignment, not a rival claim.
 

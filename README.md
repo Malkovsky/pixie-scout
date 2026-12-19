@@ -18,7 +18,7 @@ The agent should withhold upstream submission and identify the new decision that
 
 ## Workflow
 
-Linear tracks the issue through both reviews. Moving it to **Integration** authorizes a public pull request inside the bot's fork. Only `@Malkovsky` approving the exact submission on that internal PR authorizes `@pixie-scout` to open a separate PR upstream.
+Linear tracks the issue and hosts AI review discussions. When the target permits bot submissions, @Malkovsky approves the internal fork PR before `@pixie-scout` submits it upstream. With [Manual integration](workflow.md#manual-integration), the human writes, submits and follows up on the PR personally.
 
 ```mermaid
 flowchart TD
@@ -27,12 +27,12 @@ flowchart TD
     A -->|Missing evidence| I
     A --> H[Human research review]
     H -->|More experiments| I
-    H -->|Authorize public staging| G[Integration]
+    H -->|Authorize integration| G[Integration]
     G --> R[AI PR review]
     R -->|Revise| G
-    R -->|Agree on patch and prepare description| S[Human PR review]
+    R -->|Agree on patch and hand off| S[Human PR review]
     S -->|Request changes| G
-    S -->|GitHub approval and upstream PR confirmed| M[Maintainer review]
+    S -->|Upstream PR confirmed| M[Maintainer review]
     M -->|Substantial revision| G
     M -->|Merged upstream| L[Released]
     H -->|Defer| P[Postponed]
@@ -76,7 +76,7 @@ Replace `PIX-42` with your issue ID. Each client needs its own permissions and c
 
 Use the public Linear team `pixie-succinct` and set up its projects, issue states and templates. The board is visible within the workspace. No public web link is needed. Follow the [board sharing rules](workflow.md) when recording results.
 
-Enroll research runners without bot credentials. Set a weekly budget before enabling unattended research. For integration work, choose an [isolated publisher](operations.md#publishing-enrollment). On a personal workstation, use a dedicated OS user such as `scout-publisher`.
+Set a weekly budget before enabling unattended research. Only runners that write to GitHub need to [enable publishing during enrollment](operations.md#publishing-enrollment) with a personal access token from `@pixie-scout`.
 
 Rehearse both approvals with test artifacts and no upstream write access first. A runner that cannot verify a prerequisite must skip the affected action. This repository does not provision infrastructure, enforce permissions, start a cron job, or give any agent access to the bot. Keep credentials and live evidence out of this handbook.
 
